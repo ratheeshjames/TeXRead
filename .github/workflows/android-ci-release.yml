@@ -206,7 +206,7 @@ jobs:
 
     steps:
       - name: Download built APKs & checksums
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: TeXRead-APKs-${{ needs.build.outputs.version_label }}
           path: release-assets
