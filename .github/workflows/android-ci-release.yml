@@ -1,0 +1,224 @@
+name: Android CI & Release
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Publish a GitHub Release with signed APKs'
+        required: false
+        default: false
+        type: boolean
+      release_tag:
+        description: 'Release tag (e.g., v1.0.0) — used when Publish Release is checked'
+        required: false
+        default: ''
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test & Build Debug/Release APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    outputs:
+      version_label: ${{ steps.meta.outputs.version_label }}
+      signing_mode: ${{ steps.release_keystore.outputs.signing_mode }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Verified toolchain: Gradle 9.3.1 + AGP 9.1.1 + Kotlin 2.4.21 on Temurin JDK 21
+      - name: Set up Temurin JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      # Explicitly install compileSdk 36.1 (minorApiLevel = 1) & build-tools 36.0.0
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 36.1 & Build Tools 36.0.0
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager --install \
+            "platforms;android-36.1" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "platform-tools"
+
+      - name: Set up Gradle & caching
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Ensure gradlew is executable
+        run: chmod +x ./gradlew
+
+      - name: Determine artifact version label
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            LABEL="${GITHUB_REF#refs/tags/}"
+          elif [[ "${EVENT_NAME}" == "workflow_dispatch" && -n "${INPUT_RELEASE_TAG}" ]]; then
+            LABEL="${INPUT_RELEASE_TAG}"
+          else
+            SHORT_SHA="${GITHUB_SHA::7}"
+            LABEL="dev-${SHORT_SHA}"
+          fi
+          echo "version_label=${LABEL}" >> "$GITHUB_OUTPUT"
+
+      # Restore debug.keystore (gitignored) from tracked debug.keystore.base64 so assembleDebug succeeds
+      - name: Prepare debug keystore
+        run: |
+          if [ -f "debug.keystore.base64" ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+            echo "Restored debug.keystore from debug.keystore.base64."
+          elif [ ! -f "debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storetype PKCS12 \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -alias androiddebugkey \
+              -storepass android \
+              -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US"
+            echo "Generated fresh debug.keystore."
+          fi
+
+      - name: Run unit tests (LaTeX parser & WCAG contrast suite)
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
+
+      # Build Debug APK
+      - name: Assemble Debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      # Prepare Release Keystore from GitHub Secrets (or generate temporary fallback key if secrets not yet configured)
+      - name: Prepare release signing keystore
+        id: release_keystore
+        if: github.event_name != 'pull_request'
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          KEYSTORE_FILE="${RUNNER_TEMP}/texread-release.jks"
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$RELEASE_STORE_PASSWORD" ] && [ -n "$RELEASE_KEY_PASSWORD" ]; then
+            printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > "$KEYSTORE_FILE"
+            echo "KEYSTORE_PATH=${KEYSTORE_FILE}" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=${RELEASE_STORE_PASSWORD}" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=${RELEASE_KEY_PASSWORD}" >> "$GITHUB_ENV"
+            echo "signing_mode=persistent_secret" >> "$GITHUB_OUTPUT"
+            echo "Using persistent release keystore from GitHub Secrets."
+          else
+            RAND_PASS="$(python3 -c 'import secrets, string; chars=string.ascii_letters+string.digits; print("".join(secrets.choice(chars) for _ in range(24)))')"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_FILE" \
+              -storetype PKCS12 \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -alias upload \
+              -storepass "$RAND_PASS" \
+              -keypass "$RAND_PASS" \
+              -dname "CN=TeXRead CI Release,OU=Mobile,O=TeXRead,L=NA,ST=NA,C=US"
+            echo "::add-mask::${RAND_PASS}"
+            echo "KEYSTORE_PATH=${KEYSTORE_FILE}" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=${RAND_PASS}" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=${RAND_PASS}" >> "$GITHUB_ENV"
+            echo "signing_mode=ephemeral_random" >> "$GITHUB_OUTPUT"
+            echo "::warning::RELEASE_KEYSTORE_BASE64 secret not configured. Signed release APK with an ephemeral random key (see README.md to configure a persistent signing key for in-place app updates)."
+          fi
+
+      - name: Assemble Release APK
+        if: github.event_name != 'pull_request'
+        run: ./gradlew :app:assembleRelease --no-daemon --no-configuration-cache
+
+      - name: Package APKs & generate SHA-256 checksums
+        run: |
+          OUT_DIR="${RUNNER_TEMP}/dist"
+          mkdir -p "$OUT_DIR"
+          LABEL="${{ steps.meta.outputs.version_label }}"
+
+          cp app/build/outputs/apk/debug/app-debug.apk "${OUT_DIR}/TeXRead-${LABEL}-debug.apk"
+          if [ -f "app/build/outputs/apk/release/app-release.apk" ]; then
+            cp app/build/outputs/apk/release/app-release.apk "${OUT_DIR}/TeXRead-${LABEL}-release.apk"
+          fi
+
+          (cd "$OUT_DIR" && sha256sum *.apk > SHA256SUMS.txt)
+          ls -lh "$OUT_DIR"
+          cat "${OUT_DIR}/SHA256SUMS.txt"
+
+          {
+            echo "## TeXRead Build Summary (\`${LABEL}\`)"
+            echo ""
+            if [ "${{ steps.release_keystore.outputs.signing_mode }}" = "persistent_secret" ]; then
+              echo "- **Release Signing:** Persistent GitHub Secret keystore"
+            elif [ "${{ steps.release_keystore.outputs.signing_mode }}" = "ephemeral_random" ]; then
+              echo "- **Release Signing:** Ephemeral random key (add \`RELEASE_KEYSTORE_BASE64\`, \`RELEASE_STORE_PASSWORD\`, \`RELEASE_KEY_PASSWORD\` secrets for persistent in-place updates)"
+            else
+              echo "- **Build Scope:** Pull Request verification (Unit Tests + Debug APK)"
+            fi
+            echo ""
+            echo "### SHA-256 Checksums"
+            echo '```'
+            cat "${OUT_DIR}/SHA256SUMS.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload APK build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: TeXRead-APKs-${{ steps.meta.outputs.version_label }}
+          path: ${{ runner.temp }}/dist/*
+          retention-days: 30
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'workflow_dispatch' && inputs.create_release == true && inputs.release_tag != '')
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download built APKs & checksums
+        uses: actions/download-artifact@v4
+        with:
+          name: TeXRead-APKs-${{ needs.build.outputs.version_label }}
+          path: release-assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
+          name: TeXRead ${{ needs.build.outputs.version_label }}
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ contains(needs.build.outputs.version_label, '-') }}
+          files: |
+            release-assets/*.apk
+            release-assets/SHA256SUMS.txt

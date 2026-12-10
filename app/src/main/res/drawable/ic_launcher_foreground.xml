@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Academic page card with folded corner (strictly inside 66dp safe zone: 26..82) -->
+    <path
+        android:fillColor="#FAF9F6"
+        android:pathData="M31,26 L65,26 L77,38 L77,82 L31,82 Z" />
+    <!-- Subtle folded page corner -->
+    <path
+        android:fillColor="#D8DFEA"
+        android:pathData="M65,26 L65,38 L77,38 Z" />
+    <!-- Crimson scholarly bookmark ribbon at top-left -->
+    <path
+        android:fillColor="#C63D3D"
+        android:pathData="M37,26 L46,26 L46,43 L41.5,39.5 L37,43 Z" />
+    <!-- Bold Sigma (Σ) math glyph in deep navy -->
+    <path
+        android:fillColor="#0F3460"
+        android:pathData="M43,47 L67,47 L67,52 L50.5,52 L59.5,61 L50.5,70 L67,70 L67,75 L43,75 L43,70.8 L52.5,61 L43,51.2 Z" />
+</vector>

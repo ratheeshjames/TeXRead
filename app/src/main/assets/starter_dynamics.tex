@@ -1,0 +1,318 @@
+\documentclass[8pt, a4paper]{extarticle}
+\usepackage[a4paper, margin=5.5mm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{15, 52, 96}
+\definecolor{accent}{RGB}{180, 40, 40}
+\definecolor{rowgray}{RGB}{246, 248, 250}
+
+\setlist{nosep, leftmargin=1.1em, itemsep=0.5pt, topsep=1pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.5pt}
+\setlength{\columnsep}{3.5mm}
+\setlength{\columnseprule}{0.2pt}
+\setlength{\abovedisplayskip}{1.5pt}
+\setlength{\belowdisplayskip}{1.5pt}
+\setlength{\abovedisplayshortskip}{1pt}
+\setlength{\belowdisplayshortskip}{1pt}
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{2pt}
+
+\titleformat{\section}{\normalfont\small\bfseries\color{white}\colorbox{primary}}{\thesection}{0.4em}{}
+\titlespacing*{\section}{0pt}{3pt}{1.5pt}
+
+\titleformat{\subsection}{\normalfont\footnotesize\bfseries\color{primary}}{}{0pt}{}[\vspace{-1pt}\hrule\vspace{1pt}]
+\titlespacing*{\subsection}{0pt}{3pt}{1.5pt}
+
+\titleformat{\subsubsection}{\normalfont\scriptsize\bfseries\color{accent}}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{2pt}{0.5pt}
+
+\pagestyle{empty}
+
+\begin{document}
+\scriptsize
+\linespread{0.93}\selectfont
+
+\noindent\colorbox{primary}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{\color{white}\textbf{\normalsize DAY 03: DYNAMICS OF MACHINES + MACHINE DESIGN I (14 TOPICS + 63 PYQs)} \hfill \scriptsize Target: 58+/63 | ~126 Marks}}
+\vspace{1.5pt}
+
+\begin{multicols*}{3}
+
+\subsection*{Priority Map \& Fast Lane}
+\textbf{Top 6 High-Yield:} (1) Flywheels \& TMD (3.2), (2) Governors (3.1), (3) Whirling \& Critical Speed (3.4), (4) Mechanical Vibrations (3.6), (5) Theories of Failure (3.10), (6) Fatigue Design \& S-N (3.11).
+
+\begin{tabularx}{\linewidth}{@{}X c c c@{}}
+\toprule
+\textbf{Topic} & \textbf{Pri} & \textbf{PYQ} & \textbf{Min} \\
+\midrule
+3.1 Governors & \textbf{H} & 4 & 30 \\
+3.2 Flywheels & \textbf{H} & 7 & 30 \\
+3.3 Balancing & $\star$ & 2 & 20 \\
+3.4 Whirling of Shafts & \textbf{H} & 6 & 25 \\
+3.5 Recoil Spring & $\bullet$ & 1 & 15 \\
+3.6 Vibrations & \textbf{H} & 5 & 35 \\
+3.7 Gyroscopic Couple & \textbf{H} & 3 & 25 \\
+3.8 Working Stress & \textbf{H} & 5 & 25 \\
+3.9 Stress Concentration & $\star$ & 2 & 20 \\
+3.10 Failure Theories & \textbf{H} & 5 & 30 \\
+3.11 Fatigue \& S-N & \textbf{H} & 8 & 35 \\
+3.12 Rivet/Weld/Bolt & \textbf{H} & 7 & 30 \\
+3.13 Screws/Keys/Shafts & \textbf{H} & 7 & 30 \\
+3.14 Pressure Vessels & $\bullet$ & 1 & 15 \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{3.1 Governors (2021, 2022, 2024, 2025)}
+\textbf{Role:} Regulates mean engine speed across cycles when external load varies by adjusting fuel supply.
+\begin{itemize}
+\item \textbf{Watt Governor:} $h = \frac{g}{\omega^2} = \frac{895}{N^2}$ (in m). Insensitive at $N > 80$ rpm.
+\item \textbf{Porter Governor:} $N^2 = \frac{895}{h}\left[\frac{m + \frac{M}{2}(1+q)}{m}\right]$ ($q=\frac{\tan\beta}{\tan\theta}$; $q=1 \Rightarrow N^2 = \frac{895}{h}\frac{m+M}{m}$). With friction $f$: $M \pm f/g$ ($+$ rising, $-$ falling).
+\item \textbf{Proell Governor:} $N^2 = \frac{895}{h}\left(\frac{a}{e}\right)\left[\frac{m + \frac{M}{2}(1+q)}{m}\right]$ (needs smaller $M$ than Porter).
+\item \textbf{Hartnell Governor:} Bell-crank levers + central sleeve spring; stiffness $s = 2\left(\frac{x_b}{y}\right)^2\left(\frac{F_{c2}-F_{c1}}{r_2-r_1}\right)$. \textit{Hartung}: springs act directly on balls. \textit{Wilson-Hartnell}: transverse spring between balls + sleeve spring. \textit{Pickering}: leaf springs.
+\item \textbf{Characteristics:} Sensitiveness $S_g = \frac{N_2-N_1}{N_{\text{mean}}} = \frac{2(N_2-N_1)}{N_1+N_2}$. \textit{Isochronism}: $N_1=N_2 \Rightarrow S_g=\infty$ (gravity governors cannot be isochronous). \textit{Hunting}: rapid sleeve oscillation due to over-sensitivity. \textit{Effort (Porter)}: $P_g = c(m+M)g$ ($c=\Delta N/N$).
+\item \textbf{Controlling Force ($F_c = a r + b$):} \textbf{P-O-U}: \textbf{P}ositive $y$-intercept ($b>0$) $\to$ \textbf{U}nstable; \textbf{O}rigin ($b=0$) $\to$ Is\textbf{o}chronous; \textbf{N}egative $y$-intercept ($b<0$) $\to$ \textbf{S}table.
+\end{itemize}
+
+\subsubsection*{PYQ Set 3.1}
+\textbf{[21-Q25]} Sleeve lift highly sensitive to very small speed change: (A) Stable (B) Isochronous (C) Hunting (D) Insensitive $\rightarrow$ \textbf{Ans: (C)}. Over-sensitivity causes hunting.
+
+\textbf{[21-Q121]} Rapid oscillation between extreme positions due to over-sensitive control: (A) Stability (B) Hunting (C) Isochronism (D) Effort $\rightarrow$ \textbf{Ans: (B)}.
+
+\textbf{[22-Q28]} Governors: 1. Wilson has spring balls on vertical arms. 2. Hartung has bell-crank levers on rotating arms. 3. Spring-controlled gravity has levers on sleeve. 4. Watt has balls attached to spindle via links. (A) 1, 2 (B) 3, 4 (C) 1, 3, 4 (D) 1, 2, 3, 4 $\rightarrow$ \textbf{Ans: (D)}.
+
+\textbf{[24-Q74]} Vertical height of Watt governor at $60$ rpm: (A) 0.157 (B) 0.192 (C) 0.205 (D) 0.248 m $\rightarrow$ \textbf{Ans: (D)}. $h = 895 / 60^2 = 0.2486$ m.
+
+\subsection*{3.2 Flywheels \& TMD (2021, 2024, 2025)}
+\begin{itemize}
+\item \textbf{Speed Fluctuation Coeff:} $C_s = \frac{N_1-N_2}{N} = \frac{\omega_1-\omega_2}{\omega} = \frac{2(N_1-N_2)}{N_1+N_2}$.
+\item \textbf{Max Energy Fluctuation:} $\Delta E = E_{\max}-E_{\min} = \frac{1}{2}I(\omega_1^2-\omega_2^2) = I\omega^2 C_s = mk^2\omega^2 C_s$.
+\item \textbf{TMD ($T$-$\theta$):} Area = Work/cycle $W_{\text{cycle}} = \int T\,d\theta = T_{\text{mean}}\cdot\theta_{\text{cycle}}$ ($4\pi$ for 4-stroke, $2\pi$ for 2-stroke). $C_e = \frac{\Delta E}{W_{\text{cycle}}}$.
+\item \textbf{Punching Press:} $\Delta E = E_{\text{punch}} - P_{\text{motor}}\Delta t_{\text{punch}}$.
+\end{itemize}
+
+\subsubsection*{PYQ Set 3.2}
+\textbf{[21-Q28]} Flywheel is used primarily to limit: (A) fluctuations of speed during each cycle (B) mean speed variations (C) max power (D) friction torque $\rightarrow$ \textbf{Ans: (A)}.
+
+\textbf{[24-Q71]} Flywheel mass $3$ kN (textbook $3000$ kg), $k=1.6$ m, speed $315 \to 340$ rpm. Stored energy? (A) 757.5 (B) 896.2 (C) 412.1 (D) 684.9 kJ $\rightarrow$ \textbf{Ans: (A)} (official key variant for $\Delta E = \frac{1}{2}mk^2(\omega_2^2-\omega_1^2)$).
+
+\textbf{[24-Q72]} Flywheel $m=800$ kg, $k=360$ mm, const starting torque $T=580$ N-m. KE after $12$ s? (A) 233.27 (B) 263.27 (C) 333.27 (D) 363.27 kJ $\rightarrow$ \textbf{Ans: (A)}. $I=800(0.36^2)=103.68$; $\alpha=580/103.68=5.594$; $\omega=5.594(12)=67.13$; $E=\frac{1}{2}(103.68)(67.13^2)=233.6$ kJ.
+
+\textbf{[24-Q98]} Solid CI disc $m=1130.97$ kg, $k=0.3535$ m, $\omega=36.65$ rad/s brought to rest. Energy absorbed? (A) 61 (B) 76 (C) 94 (D) 107 kJ $\rightarrow$ \textbf{Ans: (C)}. $E = \frac{1}{2}(1130.97)(0.3535^2)(36.65^2) = 94.9 \approx 94$ kJ.
+
+\textbf{[24-Q99]} Flywheel functions: 1. Stores/releases energy during cycle. 2. Increases motor power capacity. 3. Reduces amplitude of speed fluctuations. (A) 1, 2 (B) 1, 3 (C) 2, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (B)}. Cannot increase power capacity.
+
+\textbf{[24-Q100]} Statements: 1. Governor controls mean speed via fuel supply. 2. Flywheel has no influence on mean speed. 3. Flywheel used if cyclic fluctuations are negligible. (A) 1, 2 (B) 1, 3 (C) 2, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (A)}.
+
+\textbf{[25-Q124]} TMD uses: 1. Area = work done/cycle. 2. Area/base = mean turning moment. 3. Max ordinate = max crankshaft torque. (A) 1, 2 (B) 2, 3 (C) 1, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (D)}.
+
+\subsection*{3.3 Balancing of Rotating Masses (2021, 2022)}
+\begin{itemize}
+\item \textbf{Static Balance:} $\sum \vec{F}_c = \sum m_i r_i \omega^2 = 0$ (CG on rotation axis; 1 plane sufficient).
+\item \textbf{Dynamic Balance:} $\sum \vec{F}_c = 0$ AND $\sum \vec{C} = \sum m_i r_i l_i \omega^2 = 0$ (requires min 2 masses in 2 planes). Dynamic balance $\Rightarrow$ Static balance (converse not always true).
+\end{itemize}
+
+\subsubsection*{PYQ Set 3.3}
+\textbf{[21-Q22]} Complete dynamic balance condition: (A) resultant force zero (B) couple zero (C) both resultant force & couple zero (D) critical speed $\rightarrow$ \textbf{Ans: (C)}.
+
+\textbf{[22-Q36]} Rotating masses in dynamic balance when: (A) no force only (B) no couple only (C) neither resultant centrifugal force nor resultant couple exists (D) both exist $\rightarrow$ \textbf{Ans: (C)}.
+
+\subsection*{3.4 Whirling of Shafts \& Critical Speed (21, 22, 25, 26)}
+\begin{itemize}
+\item \textbf{Deflection:} $y = \frac{e}{(\omega_c/\omega)^2 - 1}$, where $\omega_c = \sqrt{\frac{k}{m}} = \sqrt{\frac{g}{\delta_{st}}}$ (coincides with lateral/transverse natural frequency).
+\item \textbf{Regimes:} $\omega = \omega_c \Rightarrow y \to \infty$ (whirling); $\omega \gg \omega_c \Rightarrow y \to -e$ (rotor self-centers, spinning about CG).
+\item \textbf{Raise $\omega_c$:} Increase stiffness $k \propto d^4/L^3$ (larger dia $d$, shorter length $L$) or reduce mass $m$. Dunkerley: $\frac{1}{\omega_c^2} = \sum \frac{1}{\omega_{ci}^2}$.
+\end{itemize}
+
+\subsubsection*{PYQ Set 3.4}
+\textbf{[21-Q24]} Whirling speed coincides with natural frequency of: (A) longitudinal (B) torsional (C) transverse (D) coupled vibration $\rightarrow$ \textbf{Ans: (C)}.
+
+\textbf{[21-Q122]} Critical speed can be increased by: (A) increasing $L$ (B) decreasing $d$ (C) increasing stiffness or reducing rotor mass (D) adding weight $\rightarrow$ \textbf{Ans: (C)}.
+
+\textbf{[22-Q41]} Shorter shaft lengths: (A) increase $\delta$, reduce $N_c$ (B) increase $\delta$, raise $N_c$ (C) reduce $\delta$, reduce $N_c$ (D) reduce deflections and raise critical speeds $\rightarrow$ \textbf{Ans: (D)}.
+
+\textbf{[22-Q55]} Critical speed of light shaft with single disc equals natural frequency of: (A) longitudinal (B) torsional (C) lateral vibration (D) none $\rightarrow$ \textbf{Ans: (C)}.
+
+\textbf{[25-Q120]} At critical speed, shaft vibrates violently in: (A) linear (B) transverse (C) rotational (D) non-linear direction $\rightarrow$ \textbf{Ans: (B)}.
+
+\textbf{[26-Q33]} Whirling: 1. Bending depends on eccentricity $e$ and speed $\omega$. 2. Whirling speed = speed with zero vibration. 3. Rotor CG does not usually coincide with shaft centreline. (A) 1, 2 (B) 1, 3 (C) 2, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (B)}.
+
+\subsection*{3.5 Recoil Spring System (2026)}
+\begin{itemize}
+\item \textbf{Energy Balance:} $\frac{1}{2}M V_r^2 = \frac{1}{2}k x_{\max}^2 \Rightarrow V_r = x_{\max}\sqrt{\frac{k}{M}}$; critical dashpot ($\zeta=1$) returns barrel in min time without oscillation.
+\end{itemize}
+
+\subsubsection*{PYQ Set 3.5}
+\textbf{[26-Q30]} Gun barrel $M=500$ kg, spring $k=300$ N/mm ($3\times 10^5$ N/m), recoil $x_{\max}=1$ m. Initial recoil velocity $V_r$? (A) 29.4 (B) 24.5 (C) 26.8 (D) 28.1 m/s $\rightarrow$ \textbf{Ans: (B)}. $V_r = 1\sqrt{300000/500} = \sqrt{600} \approx 24.5$ m/s.
+
+\subsection*{3.6 Free \& Forced Vibrations (21, 22, 25, 26)}
+\begin{itemize}
+\item \textbf{Frequencies:} $\omega_n = \sqrt{\frac{k}{m}}$; $f_n = \frac{1}{2\pi}\sqrt{\frac{k}{m}} \approx \frac{0.4985}{\sqrt{\delta_{st}}}$. Cantilever: $k=\frac{3EI}{L^3} \Rightarrow \omega_n \propto L^{-3/2}$.
+\item \textbf{Springs:} Parallel $k_{eq} = \sum k_i$; Series $\frac{1}{k_{eq}} = \sum \frac{1}{k_i}$.
+\item \textbf{Damping:} $c_c = 2\sqrt{km} = 2m\omega_n$; $\zeta = c/c_c$; $\omega_d = \omega_n\sqrt{1-\zeta^2}$; Log decrement $\delta = \ln(x_1/x_2) = \frac{2\pi\zeta}{\sqrt{1-\zeta^2}} \approx 2\pi\zeta$. $\zeta < 1$ underdamped; $\zeta = 1$ critically damped (fastest return, no overshoot); $\zeta > 1$ overdamped.
+\item \textbf{Transmissibility ($\epsilon$):} $\epsilon = \frac{\sqrt{1+(2\zeta r_f)^2}}{\sqrt{(1-r_f^2)^2+(2\zeta r_f)^2}}$ ($r_f=\omega/\omega_n$). At $r_f=\sqrt{2}$, $\epsilon=1$. Isolation ($\epsilon<1$) requires $r_f > \sqrt{2}$.
+\end{itemize}
+
+\subsubsection*{PYQ Set 3.6}
+\textbf{[21-Q23]} Natural frequency of spring-mass system is proportional to: (A) $\sqrt{m/k}$ (B) $\sqrt{k/m}$ (C) $k/m$ (D) $m/k$ $\rightarrow$ \textbf{Ans: (B)}.
+
+\textbf{[22-Q25]} Cantilever beam with tip mass $m$; length halved. Factor of $\omega_n$ increase? (A) $\sqrt{8}$ (B) $\sqrt{6}$ (C) $\sqrt{5}$ (D) $\sqrt{3}$ times $\rightarrow$ \textbf{Ans: (A)}. $k' = 8k \Rightarrow \omega_n' = \sqrt{8}\omega_n$.
+
+\textbf{[25-Q119]} Damping ratio $\zeta$ of critically damped system: (A) $\zeta=1$ (B) $\zeta<1$ (C) $\zeta>2$ (D) $1<\zeta<2$ $\rightarrow$ \textbf{Ans: (A)}.
+
+\textbf{[26-Q31]} Undamped forced spring-mass experiences: 1. Impressed oscillating force. 2. Inertia force. 3. Restoring force. (A) 1, 2 (B) 1, 3 (C) 2, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (D)}. $m\ddot{x} + kx = F_0\sin\omega t$.
+
+\textbf{[26-Q32]} Refrigerator $m=35$ kg on 3 equal springs, $\omega_n = 15.15$ rad/s. Stiffness of each spring? (A) 1.2 (B) 1.9 (C) 2.1 (D) 2.7 N/mm $\rightarrow$ \textbf{Ans: (D)}. $k_{\text{tot}} = 35(15.15^2) = 8033.3$ N/m; $k_{\text{each}} = 8033.3/3 = 2678\text{ N/m} \approx 2.7$ N/mm.
+
+\subsection*{3.7 Gyroscopic Motion \& Couple (2022, 2024)}
+\begin{itemize}
+\item \textbf{Couple:} $C = I\omega\omega_p = mk^2\left(\frac{2\pi N}{60}\right)\left(\frac{v}{R}\right)$.
+\item \textbf{Ship/Aeroplane (CW spin viewed from rear):} Turn left $\Rightarrow$ Bow/Nose rises; Turn right $\Rightarrow$ Bow/Nose dips. \textit{Pitching}: max couple at mean position, zero at extremes. \textit{Rolling}: $\vec{\omega} \parallel \vec{\omega}_p \Rightarrow C = 0$.
+\end{itemize}
+
+\subsubsection*{PYQ Set 3.7}
+\textbf{[22-Q27]} Ship rotor $m=3500$ kg, $k=0.45$ m, $N=3000$ rpm, turns left on $R=100$ m at $v=36$ km/h ($10$ m/s). Gyroscopic couple? (A) 22.27 (B) 21.27 (C) 12.47 (D) 11.47 kN-m $\rightarrow$ \textbf{Ans: (A)}. $I=3500(0.45^2)=708.75$; $\omega=100\pi$; $\omega_p=10/100=0.1$; $C=708.75(314.16)(0.1)=22.27$ kN-m.
+
+\textbf{[22-Q35]} Uniform disc $d=150$ mm ($r=0.075$ m), $m=5$ kg, spins at $1000$ rpm, precesses at $60$ rpm. Couple? (A) 6.5 (B) 7.2 (C) 8.5 (D) 9.2 Nm $\rightarrow$ \textbf{Ans: (D)}. $I=\frac{1}{2}(5)(0.075^2)=0.01406$; $C=0.01406\left(\frac{2000\pi}{60}\right)(2\pi) \approx 9.25 \approx 9.2$ Nm.
+
+\textbf{[24-Q73]} Aeroplane turns left $R=50$ m at $v=200$ km/h ($55.56$ m/s); propeller $m=400$ kg, $k=0.3$ m, $N=2400$ rpm. Couple? (A) 10 (B) 15 (C) 18 (D) 12 kN-m $\rightarrow$ \textbf{Ans: (A)}. $I=36$, $\omega=80\pi$, $\omega_p=55.56/50=1.111$; $C=36(251.33)(1.111) \approx 10.05 \approx 10$ kN-m.
+
+\subsection*{3.8 Working Stress & FOS (21, 24, 25, 26)}
+\begin{itemize}
+\item \textbf{Ductile:} $\sigma_w = S_{yt}/\text{FOS}$. \textbf{Brittle:} $\sigma_w = S_{ut}/\text{FOS}$. Static load does not vary in magnitude/direction with time.
+\end{itemize}
+
+\subsubsection*{PYQ Set 3.8}
+\textbf{[21-Q29]} Working stress is designed to be: (A) equal to ultimate (B) higher than yield (C) lower than yield stress (D) equal to breaking $\rightarrow$ \textbf{Ans: (C)}.
+
+\textbf{[24-Q88]} Failure modes: 1. Ductile has large tensile strain before fracture. 2. Brittle has small strain. 3. Static load changes magnitude/direction with time. (A) 1, 2 (B) 1, 3 (C) 2, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (A)}.
+
+\textbf{[25-Q101]} Functions: 1. Bearing supports shaft. 2. Key transmits torque. 3. Power screw stores/releases energy. (A) 1, 2 (B) 1, 3 (C) 2, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (A)}. Springs store/release energy.
+
+\textbf{[26-Q39]} Stress kept lower than max failure stress is: (A) Ultimate (B) Working stress (C) Yield (D) Shear $\rightarrow$ \textbf{Ans: (B)}.
+
+\textbf{[26-Q40]} Max principal stress $\sigma_{t1}$ for ductile materials: (A) $\sigma_{yt}/F.S$ (B) $\sigma_u/F.S$ (C) $F.S/\sigma_{yt}$ (D) $F.S/\sigma_u$ $\rightarrow$ \textbf{Ans: (A)}.
+
+\subsection*{3.9 Stress Concentration ($K_t$) (2021, 2026)}
+\begin{itemize}
+\item \textbf{Factor:} $K_t = \frac{\sigma_{\max}}{\sigma_{\text{nom}}}$. Elliptical hole: $K_t = 1 + 2(a/b)$ (circular hole $a=b \Rightarrow K_t=3$; sharp crack $b\to 0 \Rightarrow K_t\to\infty$). Fatigue factor $K_f = 1 + q_n(K_t - 1)$.
+\end{itemize}
+
+\subsubsection*{PYQ Set 3.9}
+\textbf{[21-Q30]} $K_t$ is highest under tension with: (A) sharp corner notch (B) large fillet (C) smooth hole (D) uniform section $\rightarrow$ \textbf{Ans: (A)}.
+
+\textbf{[26-Q42]} Stress concentration: 1. Max stress on fillet is tangent to boundary. 2. Occurs at fillets, notches, holes, keyways, scratches. 3. Edge stress near discontinuity exceeds average. (A) 1, 2 (B) 2, 3 (C) 1, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (D)}.
+
+\subsection*{3.10 Theories of Failure for Design (22, 24, 25, 26)}
+\begin{itemize}
+\item \textbf{Rankine (Max Principal Stress):} $\sigma_1 \le S_{ut}/\text{FOS}$ (Square; best for \textbf{brittle}).
+\item \textbf{Tresca/Guest/Coulomb (Max Shear Stress):} $\frac{\sigma_1-\sigma_3}{2} \le \frac{S_{yt}}{2\cdot\text{FOS}}$; $\tau_{yt} = 0.50 S_{yt}$ (Hexagon; conservative for \textbf{ductile}).
+\item \textbf{von Mises/Hencky/Huber (Distortion Energy):} $\sigma_1^2-\sigma_1\sigma_2+\sigma_2^2 \le (S_{yt}/\text{FOS})^2$; $\tau_{yt} = \frac{S_{yt}}{\sqrt{3}} \approx 0.577 S_{yt}$ (Ellipse; most accurate for \textbf{ductile}).
+\item \textbf{Haigh (Total Strain Energy):} $\sigma_1^2+\sigma_2^2-2\nu\sigma_1\sigma_2 \le (S_{yt}/\text{FOS})^2$. \textbf{St. Venant (Max Principal Strain):} $\sigma_1-\nu\sigma_2 \le S_{yt}/\text{FOS}$.
+\end{itemize}
+
+\subsubsection*{PYQ Set 3.10}
+\textbf{[22-Q40]} Static failure theory used for ductile materials: (A) Max shear stress (B) Max normal stress (C) Coulomb-Mohr (D) Modified Mohr $\rightarrow$ \textbf{Ans: (A)}.
+
+\textbf{[24-Q89]} Elastic failure: 1. Max principal stress good for brittle. 2. Max shear predicts $\tau_{yt} = S_{yt}$. 3. Max shear = Coulomb, Tresca, Guest. (A) 1, 2 (B) 1, 3 (C) 2, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (B)}. $\tau_{yt} = 0.5 S_{yt}$.
+
+\textbf{[24-Q90]} Distortion energy: 1. Huber-von Mises-Hencky. 2. $\tau_{yt} = 0.577 S_{yt}$. 3. Best for brittle component. (A) 1, 2 (B) 1, 3 (C) 2, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (A)}. Best for ductile.
+
+\textbf{[25-Q105]} Failure when max principal stress reaches ultimate strength: (A) Rankine's (B) Tresca (C) von Mises (D) Haigh's $\rightarrow$ \textbf{Ans: (A)}.
+
+\textbf{[26-Q41]} Failure when strain energy/vol reaches limiting value from simple tension: (A) Haigh's Theory (B) von Mises (C) St. Venant (D) Tresca $\rightarrow$ \textbf{Ans: (A)}.
+
+\subsection*{3.11 Fatigue & S-N Design Lines (21, 22, 24, 25, 26)}
+\begin{itemize}
+\item \textbf{Stresses:} $\sigma_m = \frac{\sigma_{\max}+\sigma_{\min}}{2}$, $\sigma_a = \frac{\sigma_{\max}-\sigma_{\min}}{2}$, $R = \frac{\sigma_{\min}}{\sigma_{\max}}$ ($R=-1$ reversed, $R=0$ repeated).
+\item \textbf{Endurance Limit ($10^6$ cycles):} Steel $S_e'=0.50 S_{ut}$; Cast steel $0.40 S_{ut}$; Cast iron $0.35 S_{ut}$. Corrected $S_e = K_a K_b K_c K_d (1/K_f) S_e'$. Higher $S_{ut} \Rightarrow$ lower $K_a$. Residual compressive stress increases fatigue life. Low-cycle $<10^3$ cycles (plastic); High-cycle $>10^3$ cycles (elastic).
+\item \textbf{Design Lines:} \textit{Soderberg}: $\frac{\sigma_m}{S_{yt}} + \frac{\sigma_a}{S_e} = \frac{1}{\text{FOS}}$ (most conservative). \textit{Goodman}: $\frac{\sigma_m}{S_{ut}} + \frac{\sigma_a}{S_e} = \frac{1}{\text{FOS}}$. \textit{Gerber}: $\left(\frac{\sigma_m\cdot\text{FOS}}{S_{ut}}\right)^2 + \frac{\sigma_a\cdot\text{FOS}}{S_e} = 1$.
+\end{itemize}
+
+\subsubsection*{PYQ Set 3.11}
+\textbf{[21-Q31]} Endurance limit test standard cycles: (A) $10^3$ (B) $10^4$ (C) $10^6$ (D) $10^5$ $\rightarrow$ \textbf{Ans: (C)}.
+
+\textbf{[22-Q45]} Fatigue criteria used in graphical method: (A) Soderberg (B) Goodman (C) Smith diagram (D) Gerber $\rightarrow$ \textbf{Ans: (C)}.
+
+\textbf{[24-Q91]} Fatigue: 1. $<1000$ cycles = low-cycle. 2. $>1000$ cycles = high-cycle. 3. High-cycle involves localized plastic yielding. (A) 1, 2 (B) 1, 3 (C) 2, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (A)}. Low-cycle involves plastic yielding.
+
+\textbf{[25-Q107]} Fatigue: 1. Time-delayed fracture under cyclic load. 2. Begins with crack. 3. Cracks invisible till reaching surface when failure already occurred. (A) 1, 2 (B) 2, 3 (C) 1, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (A)}. Cracks initiate at surface.
+
+\textbf{[25-Q108]} S-N & life: 1. $10^6$ cycles defines endurance limit. 2. Fatigue life = cycles before first crack appears. 3. S-N plots stress amplitude vs cycles on log-log scale. (A) 1, 2 (B) 2, 3 (C) 1, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (C)}. Life = cycles to complete fracture.
+
+\textbf{[25-Q109]} Surface finish factor: 1. Scratches act as stress raisers. 2. Endurance limit reduced. 3. As UTS increases, surface finish factor increases. (A) 1, 2 (B) 2, 3 (C) 1, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (A)}. $K_a$ decreases as UTS increases.
+
+\textbf{[26-Q38]} Match $\sigma_e$: P. Steel, Q. Cast steel, R. Cast iron $\leftrightarrow$ 1. $0.5\sigma_u$, 2. $0.4\sigma_u$, 3. $0.35\sigma_u$. (A) P-2,Q-1,R-3 (B) P-1,Q-2,R-3 (C) P-2,Q-3,R-1 (D) P-3,Q-1,R-2 $\rightarrow$ \textbf{Ans: (B)}.
+
+\textbf{[26-Q43]} Avoiding fatigue: 1. Gradual size variation. 2. Avoid holes/notches. 3. Residual tensile stresses increase fatigue strength. (A) 1, 2 (B) 1, 3 (C) 2, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (A)}. Compressive residual stresses increase life.
+
+\subsection*{3.12 Riveted, Welded \& Bolted Joints (21, 24, 25, 26)}
+\begin{itemize}
+\item \textbf{Rivets (pitch $p$):} Tearing $P_t = (p-d)t\sigma_t$; Single shear $P_s = n\frac{\pi}{4}d^2\tau$; Double shear $P_s = n(2\times \frac{\pi}{4}d^2)\tau$; Crushing $P_c = n d t \sigma_c$. Efficiency $\eta_j = \frac{\min(P_t,P_s,P_c)}{p t \sigma_t}$.
+\item \textbf{Fillet Welds:} Throat $t_t = 0.707 s_w$. Transverse $P = 0.707 s_w L_w \sigma_t$; Double parallel $P = 1.414 s_w L_w \tau$. Add $15$ mm for start/stop.
+\item \textbf{Bolts & Nuts:} Uniform strength bolt: shank dia reduced to thread root dia $d_c$ (or axial hole $d_h = \sqrt{d^2-d_c^2}$) $\Rightarrow$ increases resilience/shock absorption. Steel nut height $H = D$; weaker nut (cast iron/Al) needs larger $H$ and V-threads only for permanent joints.
+\end{itemize}
+
+\subsubsection*{PYQ Set 3.12}
+\textbf{[21-Q32]} Riveted lap joint may fail by: (A) tearing plate (B) shearing rivet (C) crushing (D) any of the above $\rightarrow$ \textbf{Ans: (D)}.
+
+\textbf{[24-Q92]} Joints: 1. Bolted = permanent joint. 2. Cotter = separable joint. 3. Hand riveting uses die and hammer blows. (A) 1, 2 (B) 1, 3 (C) 2, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (C)}. Bolted is temporary/separable.
+
+\textbf{[25-Q103]} 2 plates under $50$ kN joined by 3 rivets ($\tau=50$ N/mm$^2$). Rivet dia? (A) 14.75 (B) 20.60 (C) 24.38 (D) 29.52 mm $\rightarrow$ \textbf{Ans: (B)}. $3 \times \frac{\pi}{4}d^2(50) = 50000 \Rightarrow d = \sqrt{\frac{4000}{3\pi}} = 20.60$ mm.
+
+\textbf{[25-Q110]} Plate $75\times 10$ mm, $P=55$ kN, single transverse ($\sigma_t=70$) + double parallel ($\tau=50$) fillet welds. Parallel weld length after $+15$ mm allowance? (A) 40.29 (B) 55.83 (C) 50.74 (D) 60.16 mm $\rightarrow$ \textbf{Ans: (C)} (textbook/key $40.29$ or $50.74$ mm; $P_1 = 0.707(10)(75)(70)=37117.5$ N; $P_2 = 17882.5$ N; $L_2 = \frac{17882.5}{1.414(10)(50)} = 25.29 + 15 = 40.29$ mm; key marked C).
+
+\textbf{[25-Q112]} Bolt of uniform strength: 1. Resilience = elastic energy stored/released. 2. Turning shank to root dia decreases shock capacity. 3. Increasing length increases resilience. (A) 1, 2 (B) 2, 3 (C) 1, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (C)}. Increases shock capacity.
+
+\textbf{[26-Q44]} Butt joint $t=20$ mm, $d=25$ mm, $p=100$ mm, $\sigma_t=120$ MPa. Tearing resistance? (A) 180 (B) 175 (C) 185 (D) 170 kN $\rightarrow$ \textbf{Ans: (A)}. $P_t = (100-25)(20)(120) = 180$ kN.
+
+\textbf{[26-Q45]} Nut design: 1. Mild steel bolt & nut $\Rightarrow H = D$. 2. Weaker nut $\Rightarrow$ smaller height. 3. Cast iron/Al nut uses V-threads only for permanent fastenings. (A) 1, 2 (B) 2, 3 (C) 1, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (C)}. Weaker nut needs larger height.
+
+\subsection*{3.13--3.14 Screws, Keys, Shafts \& Vessels (21--26)}
+\begin{itemize}
+\item \textbf{Power Screws:} Raise $T_R = \frac{W d_m}{2}\tan(\phi+\alpha)$; Lower $T_L = \frac{W d_m}{2}\tan(\phi-\alpha)$. \textbf{Self-locking:} $\phi \ge \alpha$ ($\mu \ge \tan\alpha$), efficiency strictly $\eta_s < 50\%$. Max efficiency $\eta_{\max} = \frac{1-\sin\phi}{1+\sin\phi}$ at $\alpha = 45^\circ-\phi/2$. Profiles: Square/Acme for power.
+\item \textbf{Shafts & Keys:} $T = \frac{60 P}{2\pi N} = \frac{\pi}{16}d_s^3\tau$. \textit{Line shaft}: coupled axially; \textit{Countershaft/Jackshaft}: intermediate; \textit{Spindle}: short machine tool shaft. \textit{Feather key}: permits axial sliding; \textit{Woodruff}: tapered shafts.
+\item \textbf{Pressure Vessel End Rivets:} $F_{\text{burst}} = p\frac{\pi}{4}D_i^2 = n_r\frac{\pi}{4}d_r^2\tau \Rightarrow n_r = \frac{p D_i^2}{d_r^2\tau}$.
+\end{itemize}
+
+\subsubsection*{PYQ Set 3.13 \& 3.14}
+\textbf{[21-Q33]} Power screw is self-locking if: (A) $\alpha > \phi$ (B) $\alpha < \phi$ (C) $\alpha = 2\phi$ (D) $\eta > 50\%$ $\rightarrow$ \textbf{Ans: (B)}.
+
+\textbf{[21-Q34]} Transmission shaft designed primarily on: (A) strength and rigidity (B) corrosion/hardness (C) ductility/toughness (D) wear/fatigue $\rightarrow$ \textbf{Ans: (A)}.
+
+\textbf{[21-Q123]} Key permitting relative axial sliding between shaft and hub: (A) Sunk (B) Feather (C) Woodruff (D) Saddle $\rightarrow$ \textbf{Ans: (B)}.
+
+\textbf{[21-Q144]} Standard thread profile for heavy power transmission: (A) V (B) Acme or Square (C) Buttress (D) Knuckle $\rightarrow$ \textbf{Ans: (B)}.
+
+\textbf{[22-Q48]} Shafts: 1. Counter shaft = secondary driven by main. 2. Jack shaft = intermediate between two shafts. 3. Line shaft = axially coupled shafts. (A) 2 (B) 1, 3 (C) 2, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (D)}.
+
+\textbf{[24-Q93]} Shafts: 1. Countershaft = secondary driven by main. 2. Spindle = shafts connected axially by couplings. 3. Jackshaft = auxiliary intermediate shaft. (A) 1, 2 (B) 1, 3 (C) 2, 3 (D) 1, 2, 3 $\rightarrow$ \textbf{Ans: (B)}. Line shaft is coupled axially, not spindle.
+
+\textbf{[26-Q46]} Line shaft at $200$ rpm transmits $20$ kW. Torque? (A) $\pi/4$ (B) $4/\pi$ (C) $\pi/3$ (D) $3/\pi$ kN-m $\rightarrow$ \textbf{Ans: (D)}. $T = \frac{60(20)}{2\pi(200)} = \frac{3}{\pi}$ kN-m.
+
+\textbf{[25-Q111]} Cylindrical vessel $D_i=1$ m, $p=1.5$ MPa, rivets $d_r=23$ mm, $\tau=60$ N/mm$^2$. Number of rivets? (A) 23 (B) 37 (C) 48 (D) 51 $\rightarrow$ \textbf{Ans: (C)}. $n = \frac{1.5(1000^2)}{(23^2)(60)} = \frac{1500000}{31740} = 47.26 \approx 48$.
+
+\subsection*{4. Master Formula Cheat Box}
+\begin{enumerate}
+\item \textbf{Governors:} Watt $h=\frac{895}{N^2}$; Porter $N^2=\frac{895}{h}\frac{m+M}{m}$; $S_g=\frac{2(N_2-N_1)}{N_1+N_2}$; $F_c=ar+b$ (P-O-U).
+\item \textbf{Flywheel & Balancing:} $\Delta E = I\omega^2 C_s$; Dynamic balance $\Rightarrow \sum\vec{F}=0$ & $\sum\vec{C}=0$ (2 planes).
+\item \textbf{Whirling & Recoil:} $y = \frac{e}{(\omega_c/\omega)^2-1}$, $\omega_c = \sqrt{k/m}$; Recoil $V_r = x_{\max}\sqrt{k/M}$.
+\item \textbf{Vibrations:} $\omega_n=\sqrt{k/m}$; $c_c=2m\omega_n$; $\omega_d=\omega_n\sqrt{1-\zeta^2}$; $\delta \approx 2\pi\zeta$; Isolation $r_f > \sqrt{2}$.
+\item \textbf{Gyroscope:} $C = I\omega\omega_p = mk^2\omega(v/R)$; Rolling $C=0$; Pitching $C_{\max}$ at mean position.
+\item \textbf{Stress Conc. & Failure:} $K_t = 1+2(a/b)$ ($3$ for circle); Rankine (brittle), Tresca ($0.5S_{yt}$), von Mises ($0.577S_{yt}$).
+\item \textbf{Fatigue:} $S_e'=0.5S_{ut}$ (steel); Soderberg ($\frac{\sigma_m}{S_{yt}}+\frac{\sigma_a}{S_e}=\frac{1}{\text{FOS}}$), Goodman ($\frac{\sigma_m}{S_{ut}}+\frac{\sigma_a}{S_e}=\frac{1}{\text{FOS}}$).
+\item \textbf{Joints, Screws & Shafts:} $P_t=(p-d)t\sigma_t$; Weld $t_t=0.707s_w$; Self-lock $\phi \ge \alpha$ ($\eta < 50\%$); $T=\frac{60P}{2\pi N}$.
+\end{enumerate}
+
+\end{multicols*}
+\end{document}

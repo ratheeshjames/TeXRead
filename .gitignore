@@ -1,0 +1,31 @@
+*.iml
+.gradle
+.kotlin
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+.env
+.android-preview/
+.build-outputs/
+
+# Signing keys & local APK/AAB build outputs (never commit release keys or binaries)
+debug.keystore
+*.jks
+*.keystore
+*.p12
+*.apk
+*.aab
+Generated APKs/
+
+# Keep tracked base64 debug keystore template used by CI
+!debug.keystore.base64

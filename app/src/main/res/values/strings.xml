@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">TeXRead</string>
+    <string name="vault_title">TeXRead</string>
+    <string name="vault_subtitle">Offline LaTeX Study Vault</string>
+    <string name="search_vault_hint">Search titles or equations…</string>
+    <string name="filter_all">All</string>
+    <string name="filter_favorites">Favorites</string>
+    <string name="action_paste_tex">Paste LaTeX</string>
+    <string name="action_import_tex">Import .tex</string>
+    <string name="action_new_folder">New Folder</string>
+    <string name="action_save_and_open">Save to Vault &amp; Open</string>
+    <string name="action_save_changes">Save &amp; Re-render</string>
+    <string name="action_edit_source">Edit Source</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_move_folder">Move to Folder</string>
+    <string name="action_export_tex">Export / Share .tex</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_create">Create</string>
+    <string name="reader_outline_title">Document Outline</string>
+    <string name="reader_typography_title">Reading Comfort</string>
+    <string name="reader_search_hint">Find in document…</string>
+    <string name="paste_studio_title">Quick Paste Studio</string>
+    <string name="edit_source_title">Edit LaTeX Source</string>
+    <string name="empty_vault_title">Your study vault is empty</string>
+    <string name="empty_vault_desc">Import a .tex file from your device or paste LaTeX directly to reflow it for effortless mobile reading.</string>
+    <string name="empty_search_title">No matching documents</string>
+    <string name="empty_search_desc">Try a different keyword or clear your active folder filter.</string>
+</resources>

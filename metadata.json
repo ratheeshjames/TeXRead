@@ -1,0 +1,6 @@
+{
+  "name": "TeXRead",
+  "description": "Offline-first mobile LaTeX document reader and personal study vault with KaTeX math rendering and ergonomic eye-care themes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

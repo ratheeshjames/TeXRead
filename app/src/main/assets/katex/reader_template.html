@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<link rel="stylesheet" href="katex.min.css" />
+<style>
+  @font-face {
+    font-family: 'NotoSansLocal';
+    src: url('../fonts/noto_sans.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'NotoSerifLocal';
+    src: url('../fonts/noto_serif.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'JetBrainsMonoLocal';
+    src: url('../fonts/jetbrains_mono.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+  }
+
+  :root {
+    --bg-color: #FAF9F6;
+    --text-color: #1C1E21;
+    --text-muted: #5C626E;
+    --accent-color: #0F3460;
+    --secondary-accent: #B42828;
+    --surface-card: #F2EFE9;
+    --border-color: rgba(28, 30, 33, 0.12);
+    --table-header-bg: rgba(15, 52, 96, 0.08);
+    --table-stripe-bg: #F3F4F6;
+    --banner-bg: #0F3460;
+    --banner-text: #FAF9F6;
+    --banner-chip-bg: rgba(255, 255, 255, 0.16);
+    --code-bg: rgba(15, 52, 96, 0.07);
+    --search-bg: rgba(245, 194, 66, 0.45);
+    --search-active-bg: #F59E0B;
+    --search-active-text: #111318;
+
+    --font-size: 16.5px;
+    --line-height: 1.60;
+    --block-spacing: 14px;
+    --list-spacing: 8px;
+    --page-margin: 18px;
+    --top-inset: 72px;
+    --bottom-inset: 96px;
+    --font-family: 'NotoSansLocal', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: var(--font-family);
+    font-size: var(--font-size);
+    line-height: var(--line-height);
+    overflow-x: hidden;
+    max-width: 100vw;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  #reader-root {
+    padding-top: var(--top-inset);
+    padding-bottom: var(--bottom-inset);
+    padding-left: var(--page-margin);
+    padding-right: var(--page-margin);
+    max-width: 720px;
+    margin: 0 auto;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+
+  /* Header Banner Card */
+  .tex-banner {
+    background-color: var(--banner-bg);
+    color: var(--banner-text);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin: 0 0 calc(var(--block-spacing) * 1.4) 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.10);
+  }
+
+  .tex-banner-title {
+    font-size: 1.08em;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    flex: 1 1 220px;
+  }
+
+  .tex-banner-chip {
+    display: inline-flex;
+    align-items: center;
+    background-color: var(--banner-chip-bg);
+    color: var(--banner-text);
+    font-size: 0.78em;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+  }
+
+  /* Semantic Headings */
+  .tex-heading {
+    margin: 0;
+    line-height: 1.32;
+    scroll-margin-top: 76px;
+  }
+
+  .tex-h1 {
+    font-size: 1.42em;
+    font-weight: 700;
+    color: var(--accent-color);
+    margin-top: calc(var(--block-spacing) * 2.0);
+    margin-bottom: calc(var(--block-spacing) * 0.85);
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--accent-color);
+  }
+
+  .tex-h2 {
+    font-size: 1.18em;
+    font-weight: 700;
+    color: var(--accent-color);
+    margin-top: calc(var(--block-spacing) * 1.8);
+    margin-bottom: calc(var(--block-spacing) * 0.75);
+    padding-bottom: 5px;
+    border-bottom: 1.5px solid var(--border-color);
+  }
+
+  .tex-h3 {
+    font-size: 0.96em;
+    font-weight: 700;
+    color: var(--secondary-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-top: calc(var(--block-spacing) * 1.35);
+    margin-bottom: calc(var(--block-spacing) * 0.55);
+  }
+
+  /* Paragraphs */
+  p.tex-para {
+    margin: 0 0 var(--block-spacing) 0;
+  }
+
+  strong {
+    font-weight: 700;
+  }
+
+  em {
+    font-style: italic;
+  }
+
+  .small-caps {
+    font-variant: small-caps;
+  }
+
+  code.tex-code {
+    font-family: 'JetBrainsMonoLocal', monospace;
+    font-size: 0.88em;
+    background-color: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 5px;
+  }
+
+  pre.tex-pre {
+    background-color: var(--surface-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: 'JetBrainsMonoLocal', monospace;
+    font-size: 0.85em;
+    line-height: 1.5;
+    margin: var(--block-spacing) 0;
+  }
+
+  a.tex-link {
+    color: var(--accent-color);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .tex-footnote {
+    font-size: 0.88em;
+    color: var(--text-muted);
+  }
+
+  .tex-inline-badge {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background-color: var(--banner-bg);
+    color: var(--banner-text);
+    font-weight: 600;
+    font-size: 0.92em;
+  }
+
+  /* Callout boxes */
+  .tex-callout {
+    background-color: var(--surface-card);
+    border-left: 3.5px solid var(--accent-color);
+    border-radius: 0 12px 12px 0;
+    padding: 12px 15px;
+    margin: var(--block-spacing) 0;
+  }
+
+  .tex-callout-title {
+    font-weight: 700;
+    color: var(--accent-color);
+    margin-bottom: 6px;
+  }
+
+  hr.tex-rule {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: calc(var(--block-spacing) * 1.4) 0;
+  }
+
+  /* Lists */
+  ul.tex-list, ol.tex-list {
+    margin: 0 0 var(--block-spacing) 0;
+    padding-left: 1.35em;
+  }
+
+  ul.tex-list li, ol.tex-list li {
+    margin-bottom: var(--list-spacing);
+    padding-left: 2px;
+  }
+
+  ul.tex-list li::marker {
+    color: var(--accent-color);
+  }
+
+  ol.tex-list li::marker {
+    color: var(--accent-color);
+    font-weight: 700;
+  }
+
+  /* Responsive Scrollable Tables */
+  .table-scroll-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: calc(var(--block-spacing) * 1.1) 0;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-color);
+  }
+
+  table.tex-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92em;
+    line-height: 1.45;
+  }
+
+  table.tex-table thead th {
+    background-color: var(--table-header-bg);
+    color: var(--accent-color);
+    font-weight: 700;
+    padding: 10px 12px;
+    border-bottom: 1.5px solid var(--border-color);
+    white-space: nowrap;
+  }
+
+  table.tex-table tbody td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+  }
+
+  table.tex-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  table.tex-table tbody tr:nth-child(even) {
+    background-color: var(--table-stripe-bg);
+  }
+
+  .align-left { text-align: left; }
+  .align-center { text-align: center; }
+  .align-right { text-align: right; }
+
+  /* Math Delimiters & Overflow Protection */
+  .math-inline {
+    display: inline;
+  }
+
+  .math-inline .katex {
+    font-size: 1.04em;
+  }
+
+  .math-block-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    margin: calc(var(--block-spacing) * 1.05) 0;
+    padding: 8px 4px;
+    background-color: var(--surface-card);
+    border-radius: 10px;
+  }
+
+  .math-block {
+    min-width: min-content;
+    text-align: center;
+    padding: 2px 10px;
+  }
+
+  .katex-display {
+    margin: 0.25em 0 !important;
+  }
+
+  /* Search highlights */
+  mark.tex-search-hit {
+    background-color: var(--search-bg);
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+
+  mark.tex-search-hit.active {
+    background-color: var(--search-active-bg);
+    color: var(--search-active-text);
+    font-weight: 700;
+    box-shadow: 0 0 0 2px var(--search-active-bg);
+  }
+</style>
+</head>
+<body>
+<main id="reader-root">__TEX_CONTENT_HTML__</main>
+
+<script src="katex.min.js"></script>
+<script src="auto-render.min.js"></script>
+<script>
+(function() {
+  const root = document.getElementById('reader-root');
+  let headings = [];
+  let searchMarks = [];
+  let activeSearchIdx = -1;
+  let lastScrollY = 0;
+  let scrollRafPending = false;
+  let isProgrammaticScroll = false;
+
+  function renderMath() {
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(root, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false,
+        strict: false,
+        trust: false
+      });
+    }
+    headings = Array.from(document.querySelectorAll('.tex-heading[data-sec-id]'));
+  }
+
+  window.applyReaderStyle = function(styleObj) {
+    if (!styleObj) return;
+    const s = document.documentElement.style;
+    if (styleObj.bgColor) s.setProperty('--bg-color', styleObj.bgColor);
+    if (styleObj.textColor) s.setProperty('--text-color', styleObj.textColor);
+    if (styleObj.textMuted) s.setProperty('--text-muted', styleObj.textMuted);
+    if (styleObj.accentColor) s.setProperty('--accent-color', styleObj.accentColor);
+    if (styleObj.secondaryAccent) s.setProperty('--secondary-accent', styleObj.secondaryAccent);
+    if (styleObj.surfaceCard) s.setProperty('--surface-card', styleObj.surfaceCard);
+    if (styleObj.borderColor) s.setProperty('--border-color', styleObj.borderColor);
+    if (styleObj.tableHeaderBg) s.setProperty('--table-header-bg', styleObj.tableHeaderBg);
+    if (styleObj.tableStripeBg) s.setProperty('--table-stripe-bg', styleObj.tableStripeBg);
+    if (styleObj.bannerBg) s.setProperty('--banner-bg', styleObj.bannerBg);
+    if (styleObj.bannerText) s.setProperty('--banner-text', styleObj.bannerText);
+    if (styleObj.fontSizePx) s.setProperty('--font-size', styleObj.fontSizePx + 'px');
+    if (styleObj.lineHeight) s.setProperty('--line-height', String(styleObj.lineHeight));
+    if (styleObj.blockSpacingPx) s.setProperty('--block-spacing', styleObj.blockSpacingPx + 'px');
+    if (styleObj.listSpacingPx) s.setProperty('--list-spacing', styleObj.listSpacingPx + 'px');
+    if (styleObj.pageMarginPx) s.setProperty('--page-margin', styleObj.pageMarginPx + 'px');
+    if (styleObj.fontFamily) s.setProperty('--font-family', styleObj.fontFamily);
+
+    // Apply WCAG-adapted custom LaTeX \definecolor tokens dynamically
+    if (styleObj.customColors) {
+      Object.keys(styleObj.customColors).forEach(function(key) {
+        s.setProperty('--tex-color-' + key, styleObj.customColors[key]);
+      });
+      document.querySelectorAll('[data-tex-color]').forEach(function(el) {
+        const key = el.getAttribute('data-tex-color');
+        if (styleObj.customColors[key]) {
+          el.style.color = styleObj.customColors[key];
+        }
+      });
+    }
+    if (styleObj.customBanners) {
+      document.querySelectorAll('.tex-banner[data-banner-color]').forEach(function(el) {
+        const key = el.getAttribute('data-banner-color');
+        const pair = styleObj.customBanners[key];
+        if (pair) {
+          el.style.backgroundColor = pair.bg;
+          el.style.color = pair.text;
+        }
+      });
+    }
+  };
+
+  window.scrollToSection = function(sectionId) {
+    const el = document.getElementById(sectionId);
+    if (!el) return;
+    isProgrammaticScroll = true;
+    const top = el.getBoundingClientRect().top + window.scrollY - 78;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    setTimeout(function() {
+      isProgrammaticScroll = false;
+      reportScrollState();
+    }, 450);
+  };
+
+  window.restoreScrollPercent = function(percent) {
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    if (maxScroll <= 0) return;
+    isProgrammaticScroll = true;
+    window.scrollTo(0, Math.round(maxScroll * Math.max(0, Math.min(1, percent))));
+    lastScrollY = window.scrollY;
+    setTimeout(function() {
+      isProgrammaticScroll = false;
+      reportScrollState();
+    }, 150);
+  };
+
+  window.clearSearch = function() {
+    searchMarks.forEach(function(mark) {
+      const parent = mark.parentNode;
+      if (parent) {
+        parent.replaceChild(document.createTextNode(mark.textContent || ''), mark);
+        parent.normalize();
+      }
+    });
+    searchMarks = [];
+    activeSearchIdx = -1;
+    if (window.TeXReadBridge) {
+      window.TeXReadBridge.onSearchMatchesUpdated(0, 0);
+    }
+  };
+
+  window.searchInDocument = function(query) {
+    window.clearSearch();
+    const q = (query || '').trim();
+    if (!q) return;
+    const lowerQ = q.toLowerCase();
+
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(node) {
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const parent = node.parentElement;
+        if (!parent) return NodeFilter.FILTER_REJECT;
+        if (parent.closest('script, style, .katex-mathml, mark.tex-search-hit')) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+
+    const textNodes = [];
+    let current;
+    while ((current = walker.nextNode())) {
+      textNodes.push(current);
+    }
+
+    textNodes.forEach(function(node) {
+      const text = node.nodeValue;
+      const lower = text.toLowerCase();
+      let pos = lower.indexOf(lowerQ);
+      if (pos === -1) return;
+
+      const frag = document.createDocumentFragment();
+      let lastIdx = 0;
+      while (pos !== -1) {
+        if (pos > lastIdx) {
+          frag.appendChild(document.createTextNode(text.slice(lastIdx, pos)));
+        }
+        const mark = document.createElement('mark');
+        mark.className = 'tex-search-hit';
+        mark.textContent = text.slice(pos, pos + q.length);
+        frag.appendChild(mark);
+        searchMarks.push(mark);
+        lastIdx = pos + q.length;
+        pos = lower.indexOf(lowerQ, lastIdx);
+      }
+      if (lastIdx < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+      }
+      node.parentNode.replaceChild(frag, node);
+    });
+
+    if (searchMarks.length > 0) {
+      activeSearchIdx = 0;
+      focusActiveSearchMark();
+    } else if (window.TeXReadBridge) {
+      window.TeXReadBridge.onSearchMatchesUpdated(0, 0);
+    }
+  };
+
+  window.nextSearchMatch = function() {
+    if (searchMarks.length === 0) return;
+    activeSearchIdx = (activeSearchIdx + 1) % searchMarks.length;
+    focusActiveSearchMark();
+  };
+
+  window.prevSearchMatch = function() {
+    if (searchMarks.length === 0) return;
+    activeSearchIdx = (activeSearchIdx - 1 + searchMarks.length) % searchMarks.length;
+    focusActiveSearchMark();
+  };
+
+  function focusActiveSearchMark() {
+    searchMarks.forEach(function(m, i) {
+      if (i === activeSearchIdx) {
+        m.classList.add('active');
+      } else {
+        m.classList.remove('active');
+      }
+    });
+    const active = searchMarks[activeSearchIdx];
+    if (active) {
+      active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    if (window.TeXReadBridge) {
+      window.TeXReadBridge.onSearchMatchesUpdated(activeSearchIdx + 1, searchMarks.length);
+    }
+  }
+
+  function reportScrollState() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const currentY = Math.max(0, window.scrollY);
+    const percent = Math.max(0, Math.min(1, currentY / maxScroll));
+
+    let activeId = headings.length > 0 ? headings[0].getAttribute('data-sec-id') : '';
+    const threshold = 110;
+    for (let i = 0; i < headings.length; i++) {
+      const rect = headings[i].getBoundingClientRect();
+      if (rect.top <= threshold) {
+        activeId = headings[i].getAttribute('data-sec-id');
+      } else {
+        break;
+      }
+    }
+
+    if (window.TeXReadBridge) {
+      window.TeXReadBridge.onScrollProgress(percent, activeId || '');
+    }
+  }
+
+  window.addEventListener('scroll', function() {
+    const currentY = Math.max(0, window.scrollY);
+    const delta = currentY - lastScrollY;
+    if (!isProgrammaticScroll && Math.abs(delta) > 18 && window.TeXReadBridge) {
+      window.TeXReadBridge.onScrollDirection(delta < 0);
+    }
+    lastScrollY = currentY;
+
+    if (!scrollRafPending) {
+      scrollRafPending = true;
+      window.requestAnimationFrame(function() {
+        scrollRafPending = false;
+        reportScrollState();
+      });
+    }
+  }, { passive: true });
+
+  // Clean single-tap detection for distraction-free auto-hiding chrome
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchStartTime = 0;
+
+  document.addEventListener('touchstart', function(e) {
+    if (e.touches.length !== 1) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    touchStartTime = Date.now();
+  }, { passive: true });
+
+  document.addEventListener('touchend', function(e) {
+    if (e.changedTouches.length !== 1) return;
+    const dx = Math.abs(e.changedTouches[0].clientX - touchStartX);
+    const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+    const dt = Date.now() - touchStartTime;
+    if (dx < 10 && dy < 10 && dt < 280) {
+      const target = e.target;
+      if (target && target.closest && target.closest('a')) return;
+      const sel = window.getSelection();
+      if (sel && sel.toString().length > 0) return;
+      if (window.TeXReadBridge) {
+        window.TeXReadBridge.onSingleTap();
+      }
+    }
+  }, { passive: true });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    renderMath();
+    if (window.TeXReadBridge) {
+      window.TeXReadBridge.onRenderReady();
+    }
+  });
+})();
+</script>
+</body>
+</html>
