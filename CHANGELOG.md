@@ -5,6 +5,13 @@ All notable changes to **TeXRead** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-09
+
+### Improved
+- **Recolored Equation Highlighting:** Dedicated WCAG-calibrated equation ink and subtle highlight tints across all 5 eye-care themes for inline and display formulas, while standalone symbols (`→`, `⇒`, `★`, `•`) stay unboxed.
+- **Cognitive Reading Ergonomics:** Optimal 64-character reading width, calmer inter-section whitespace, structured study/PYQ/example blocks (`[21-Q25]`, `Example 1:`), and high-legibility answer badges (`Ans: (C)`).
+- **Simplified Vault & Distraction-Free Reader:** Clean Vault list focusing on title, folder, and progress with a collapsible top-bar search, streamlined Reading Comfort sheet and dialogs, and auto-hiding minimal top/bottom `Aa` reader bars on scroll.
+
 ## [1.0.0] - 2026-12-09
 
 ### Added

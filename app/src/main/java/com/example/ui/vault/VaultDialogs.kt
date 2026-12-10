@@ -1,6 +1,5 @@
 package com.example.ui.vault
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,15 +33,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.local.VaultDocumentEntity
 import com.example.data.local.VaultFolderEntity
 import com.example.ui.theme.FolderAccentPalette
 import com.example.ui.theme.parseComposeColor
 
-private val DialogCorner = RoundedCornerShape(2.dp)
+private val DialogCorner = RoundedCornerShape(10.dp)
+private val ControlCorner = RoundedCornerShape(6.dp)
 
 @Composable
 fun CreateFolderDialog(
@@ -57,29 +59,22 @@ fun CreateFolderDialog(
         shape = DialogCorner,
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = "ARCHIVE / SUBJECT",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = "New Folder",
-                    style = MaterialTheme.typography.headlineSmall
-                )
-            }
+            Text(
+                text = "New Folder",
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
+            )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 OutlinedTextField(
                     value = folderName,
                     onValueChange = { folderName = it },
-                    label = { Text("Folder Name") },
+                    label = { Text("Folder name") },
                     placeholder = { Text("e.g. Fluid Mechanics") },
                     singleLine = true,
-                    shape = DialogCorner,
+                    shape = ControlCorner,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.onSurface,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                     ),
                     modifier = Modifier
@@ -89,8 +84,8 @@ fun CreateFolderDialog(
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "INDEX MARKER",
-                        style = MaterialTheme.typography.labelSmall,
+                        text = "Color",
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Row(
@@ -104,10 +99,12 @@ fun CreateFolderDialog(
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier
                                     .size(34.dp)
+                                    .clip(RoundedCornerShape(6.dp))
                                     .background(swatch)
                                     .border(
                                         width = if (isSelected) 2.dp else 0.dp,
-                                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else Color.Transparent
+                                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+                                        shape = RoundedCornerShape(6.dp)
                                     )
                                     .clickable { selectedHex = hex }
                             ) {
@@ -133,15 +130,15 @@ fun CreateFolderDialog(
                     }
                 },
                 enabled = folderName.isNotBlank(),
-                shape = DialogCorner,
+                shape = ControlCorner,
                 modifier = Modifier.testTag("confirm_create_folder_button")
             ) {
-                Text("CREATE", style = MaterialTheme.typography.labelLarge)
+                Text("Create")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, shape = DialogCorner) {
-                Text("CANCEL", style = MaterialTheme.typography.labelLarge)
+            TextButton(onClick = onDismiss, shape = ControlCorner) {
+                Text("Cancel")
             }
         }
     )
@@ -160,14 +157,10 @@ fun RenameDocumentDialog(
         shape = DialogCorner,
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = "DOCUMENT METADATA",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text("Rename", style = MaterialTheme.typography.headlineSmall)
-            }
+            Text(
+                text = "Rename Document",
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
+            )
         },
         text = {
             OutlinedTextField(
@@ -175,9 +168,9 @@ fun RenameDocumentDialog(
                 onValueChange = { title = it },
                 label = { Text("Title") },
                 singleLine = true,
-                shape = DialogCorner,
+                shape = ControlCorner,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.onSurface,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                 ),
                 modifier = Modifier
@@ -189,15 +182,15 @@ fun RenameDocumentDialog(
             Button(
                 onClick = { if (title.isNotBlank()) onConfirm(title.trim()) },
                 enabled = title.isNotBlank(),
-                shape = DialogCorner,
+                shape = ControlCorner,
                 modifier = Modifier.testTag("confirm_rename_button")
             ) {
-                Text("SAVE", style = MaterialTheme.typography.labelLarge)
+                Text("Save")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, shape = DialogCorner) {
-                Text("CANCEL", style = MaterialTheme.typography.labelLarge)
+            TextButton(onClick = onDismiss, shape = ControlCorner) {
+                Text("Cancel")
             }
         }
     )
@@ -217,26 +210,22 @@ fun MoveToFolderDialog(
         shape = DialogCorner,
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = "CLASSIFICATION",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text("Assign Folder", style = MaterialTheme.typography.headlineSmall)
-            }
+            Text(
+                text = "Move to Folder",
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
+            )
         },
         text = {
             Column {
-                SwissFolderSelectRow(
+                FolderSelectRow(
                     label = "Uncategorized",
                     markerColor = MaterialTheme.colorScheme.outline,
                     selected = selectedId == null,
                     onClick = { selectedId = null }
                 )
                 folders.forEach { folder ->
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SwissFolderSelectRow(
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    FolderSelectRow(
                         label = folder.name,
                         markerColor = parseComposeColor(folder.accentHex),
                         selected = selectedId == folder.id,
@@ -248,22 +237,22 @@ fun MoveToFolderDialog(
         confirmButton = {
             Button(
                 onClick = { onSelectFolder(selectedId) },
-                shape = DialogCorner,
+                shape = ControlCorner,
                 modifier = Modifier.testTag("confirm_move_folder_button")
             ) {
-                Text("ASSIGN", style = MaterialTheme.typography.labelLarge)
+                Text("Move")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, shape = DialogCorner) {
-                Text("CANCEL", style = MaterialTheme.typography.labelLarge)
+            TextButton(onClick = onDismiss, shape = ControlCorner) {
+                Text("Cancel")
             }
         }
     )
 }
 
 @Composable
-private fun SwissFolderSelectRow(
+private fun FolderSelectRow(
     label: String,
     markerColor: Color,
     selected: Boolean,
@@ -278,28 +267,26 @@ private fun SwissFolderSelectRow(
     ) {
         Box(
             modifier = Modifier
-                .size(10.dp)
+                .size(9.dp)
+                .clip(RoundedCornerShape(2.dp))
                 .background(markerColor)
         )
         Spacer(Modifier.width(12.dp))
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodyLarge.copy(
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+            ),
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         if (selected) {
-            Box(
-                modifier = Modifier
-                    .border(BorderStroke(1.dp, MaterialTheme.colorScheme.primary))
-                    .padding(horizontal = 6.dp, vertical = 2.dp)
-            ) {
-                Text(
-                    text = "ACTIVE",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
+            Icon(
+                imageVector = Icons.Filled.Check,
+                contentDescription = "Selected",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp)
+            )
         }
     }
 }
@@ -315,19 +302,15 @@ fun DeleteDocumentDialog(
         shape = DialogCorner,
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = "PERMANENT ACTION",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.error
-                )
-                Text("Delete Document", style = MaterialTheme.typography.headlineSmall)
-            }
+            Text(
+                text = "Delete Document",
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
+            )
         },
         text = {
             Column {
                 Text(
-                    text = "Remove \"${document.title}\" and its local offline .tex file from your archive?",
+                    text = "Remove \"${document.title}\" and its local offline .tex file from your library?",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -337,19 +320,19 @@ fun DeleteDocumentDialog(
         confirmButton = {
             Button(
                 onClick = onConfirmDelete,
-                shape = DialogCorner,
+                shape = ControlCorner,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.error,
                     contentColor = MaterialTheme.colorScheme.onError
                 ),
                 modifier = Modifier.testTag("confirm_delete_document_button")
             ) {
-                Text("DELETE", style = MaterialTheme.typography.labelLarge)
+                Text("Delete")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, shape = DialogCorner) {
-                Text("CANCEL", style = MaterialTheme.typography.labelLarge)
+            TextButton(onClick = onDismiss, shape = ControlCorner) {
+                Text("Cancel")
             }
         }
     )
