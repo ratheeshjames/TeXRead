@@ -434,7 +434,7 @@ object LatexReflowParser {
                 } else {
                     val formatted = formatInline(trimmed)
                     if (formatted.isNotBlank()) {
-                        html.append("<p class=\"tex-para\">").append(formatted).append("</p>\n")
+                        html.append(wrapSemanticParagraph(formatted)).append('\n')
                     }
                 }
             }
@@ -909,7 +909,7 @@ object LatexReflowParser {
                 if (containsNestedBlock) {
                     append(parseBlockStream(itemBody, mathTokens, tocEntries, onBannerTitleFound))
                 } else {
-                    append(formatInline(itemBody.trim()))
+                    append(highlightAnswerBadges(formatInline(itemBody.trim())))
                 }
                 append("</li>")
             }
@@ -1211,6 +1211,41 @@ object LatexReflowParser {
         return sb.toString().replace(Regex(" {2,}"), " ").trim()
     }
 
+    private fun wrapSemanticParagraph(formattedHtml: String): String {
+        val withAnswers = highlightAnswerBadges(formattedHtml)
+
+        val bracketTagMatch = STUDY_BRACKET_TAG_REGEX.matchEntire(withAnswers)
+        if (bracketTagMatch != null) {
+            val tag = bracketTagMatch.groupValues[1].trim()
+            val body = bracketTagMatch.groupValues[2].trim()
+            return "<article class=\"tex-study-item\"><span class=\"tex-study-tag\">$tag</span><div class=\"tex-study-body\">$body</div></article>"
+        }
+
+        val namedTagMatch = STUDY_NAMED_TAG_REGEX.matchEntire(withAnswers)
+        if (namedTagMatch != null) {
+            val tag = namedTagMatch.groupValues[1].trim().trimEnd(':', '.')
+            val body = namedTagMatch.groupValues[2].trim()
+            return "<article class=\"tex-study-item\"><span class=\"tex-study-tag\">$tag</span><div class=\"tex-study-body\">$body</div></article>"
+        }
+
+        return "<p class=\"tex-para\">$withAnswers</p>"
+    }
+
+    private fun highlightAnswerBadges(html: String): String {
+        var out = BOLD_ANSWER_REGEX.replace(html) { match ->
+            val label = match.groupValues[1].trim()
+            "<span class=\"tex-answer-badge\">$label</span>"
+        }
+        // Catch unbolded inline "Ans: (A)" patterns not already wrapped in a badge
+        if (!out.contains("tex-answer-badge")) {
+            out = PLAIN_ANSWER_REGEX.replace(out) { match ->
+                val label = match.groupValues[1].trim()
+                "<span class=\"tex-answer-badge\">$label</span>"
+            }
+        }
+        return out
+    }
+
     private fun restoreMathTokens(html: String, tokens: List<MathToken>): String {
         var result = html
         val blockRegex = Regex("""TEXMATHBLOCK(\d+)END""")
@@ -1225,10 +1260,32 @@ object LatexReflowParser {
             val idx = match.groupValues[1].toInt()
             val token = tokens[idx]
             val escapedMath = escapeHtml(token.latex)
-            "<span class=\"math-inline\">\$${escapedMath}\$</span>"
+            val isSymbolOnly = token.latex.trim() in SYMBOL_ONLY_MATH
+            val cssClass = if (isSymbolOnly) "math-inline math-sym" else "math-inline math-eq"
+            "<span class=\"$cssClass\">\$${escapedMath}\$</span>"
         }
         return result
     }
+
+    private val STUDY_BRACKET_TAG_REGEX = Regex(
+        """^<strong>(\[[A-Za-z0-9\-_/.]+\])</strong>\s*(.+)$""",
+        setOf(RegexOption.DOT_MATCHES_ALL)
+    )
+
+    private val STUDY_NAMED_TAG_REGEX = Regex(
+        """^<strong>((?:Example|Problem|Question|Exercise|Case|Q)\s*\d+[:.]?)</strong>\s*(.+)$""",
+        setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
+    )
+
+    private val BOLD_ANSWER_REGEX = Regex(
+        """<strong>((?:Ans|Answer)\s*:\s*[^<]+?)</strong>""",
+        setOf(RegexOption.IGNORE_CASE)
+    )
+
+    private val PLAIN_ANSWER_REGEX = Regex(
+        """\b((?:Ans|Answer)\s*:\s*\([A-Za-z0-9]+\))""",
+        setOf(RegexOption.IGNORE_CASE)
+    )
 
     private fun buildSuggestedTitle(
         preambleTitle: String?,

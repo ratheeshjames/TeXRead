@@ -1,15 +1,16 @@
 package com.example.ui.reader
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -19,22 +20,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -51,6 +49,7 @@ import com.example.ui.theme.ReaderFontFamily
 import com.example.ui.theme.ReaderSettings
 import com.example.ui.theme.ReadingTheme
 import com.example.ui.theme.SpacingPreset
+import com.example.ui.theme.parseComposeColor
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,92 +69,106 @@ fun TypographyControlSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor = MaterialTheme.colorScheme.onSurface
+        shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
+        dragHandle = null,
+        containerColor = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground
     ) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(18.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp)
         ) {
-            Text(
-                text = "Reading Comfort & Eye-Care",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            // Minimal Header
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 16.dp)
+            ) {
+                Text(
+                    text = "Reading Comfort",
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = "Done",
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .clickable(onClick = onDismiss)
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                )
+            }
 
-            // 1. 5 Curated Eye-Care Reading Themes
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionLabel("EYE-CARE THEME")
+            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+
+            // Eye-Care Themes (with equation ink preview)
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.padding(vertical = 16.dp)
+            ) {
+                QuietSectionLabel("Theme", Modifier.padding(horizontal = 20.dp))
                 LazyRow(
+                    contentPadding = PaddingValues(horizontal = 20.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(vertical = 2.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     items(ReadingTheme.entries, key = { it.id }) { theme ->
                         val isSelected = settings.theme == theme
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = theme.bgColor,
-                            border = BorderStroke(
-                                width = if (isSelected) 2.5.dp else 1.dp,
-                                color = if (isSelected) theme.accentColor else theme.outlineColor
-                            ),
+                        val mathPreviewColor = parseComposeColor(theme.mathInkHex, theme.accentColor)
+                        Column(
+                            verticalArrangement = Arrangement.SpaceBetween,
                             modifier = Modifier
-                                .width(112.dp)
-                                .clip(RoundedCornerShape(14.dp))
+                                .width(114.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(theme.bgColor)
+                                .border(
+                                    width = if (isSelected) 2.dp else 1.dp,
+                                    color = if (isSelected) theme.accentColor else theme.outlineColor,
+                                    shape = RoundedCornerShape(6.dp)
+                                )
                                 .clickable { onSelectTheme(theme) }
+                                .padding(10.dp)
                                 .testTag("theme_card_${theme.id}")
                         ) {
-                            Column(
-                                modifier = Modifier.padding(10.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(
-                                        text = "Aa",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = theme.inkColor,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Box(
-                                        contentAlignment = Alignment.Center,
-                                        modifier = Modifier
-                                            .size(18.dp)
-                                            .clip(CircleShape)
-                                            .background(theme.accentColor)
-                                    ) {
-                                        if (isSelected) {
-                                            Icon(
-                                                imageVector = Icons.Filled.Check,
-                                                contentDescription = "Selected ${theme.displayName}",
-                                                tint = theme.bgColor,
-                                                modifier = Modifier.size(12.dp)
-                                            )
-                                        }
-                                    }
-                                }
                                 Text(
-                                    text = theme.displayName,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = theme.inkColor,
-                                    maxLines = 1
+                                    text = "Aa",
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = theme.inkColor
                                 )
                                 Text(
-                                    text = theme.subtitle,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.5.sp),
-                                    color = theme.mutedInkColor,
-                                    maxLines = 1
+                                    text = "∑x",
+                                    fontFamily = JetBrainsMonoFontFamily,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = mathPreviewColor
                                 )
                             }
+                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                text = theme.displayName,
+                                style = MaterialTheme.typography.bodySmall.copy(
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    fontSize = 12.sp
+                                ),
+                                color = theme.inkColor,
+                                maxLines = 1
+                            )
+                            Text(
+                                text = theme.subtitle,
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
+                                color = theme.mutedInkColor,
+                                maxLines = 1
+                            )
                         }
                     }
                 }
@@ -163,17 +176,20 @@ fun TypographyControlSheet(
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-            // 2. Font Size Slider (13sp - 24sp)
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            // Text Size (13sp - 24sp)
+            Column(
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp)
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    SectionLabel("FONT SIZE")
+                    QuietSectionLabel("Text Size")
                     Text(
                         text = String.format("%.1f sp", settings.fontSizeSp),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -182,55 +198,54 @@ fun TypographyControlSheet(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    FilledTonalIconButton(
+                    StepSquareButton(
+                        icon = Icons.Filled.Remove,
+                        contentDescription = "Decrease font size",
                         onClick = { onFontSizeChange((settings.fontSizeSp - 0.5f).coerceAtLeast(13f)) },
-                        modifier = Modifier
-                            .size(40.dp)
-                            .testTag("font_size_decrease")
-                    ) {
-                        Icon(Icons.Filled.Remove, contentDescription = "Decrease font size")
-                    }
+                        modifier = Modifier.testTag("font_size_decrease")
+                    )
                     Slider(
                         value = settings.fontSizeSp,
                         onValueChange = { raw ->
-                            val snapped = (raw * 2f).roundToInt() / 2f
-                            onFontSizeChange(snapped)
+                            onFontSizeChange((raw * 2f).roundToInt() / 2f)
                         },
                         valueRange = 13f..24f,
                         modifier = Modifier
                             .weight(1f)
                             .testTag("font_size_slider")
                     )
-                    FilledTonalIconButton(
+                    StepSquareButton(
+                        icon = Icons.Filled.Add,
+                        contentDescription = "Increase font size",
                         onClick = { onFontSizeChange((settings.fontSizeSp + 0.5f).coerceAtMost(24f)) },
-                        modifier = Modifier
-                            .size(40.dp)
-                            .testTag("font_size_increase")
-                    ) {
-                        Icon(Icons.Filled.Add, contentDescription = "Increase font size")
-                    }
+                        modifier = Modifier.testTag("font_size_increase")
+                    )
                 }
             }
 
-            // 3. Line Spacing (Leading) Slider (1.30x - 1.85x)
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+            // Line Spacing
+            Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp)
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    SectionLabel("LINE SPACING (LEADING)")
+                    QuietSectionLabel("Line Spacing")
                     Text(
-                        text = String.format("%.2fx", settings.lineHeight),
-                        style = MaterialTheme.typography.labelSmall,
+                        text = String.format("%.2f×", settings.lineHeight),
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
                 Slider(
                     value = settings.lineHeight,
                     onValueChange = { raw ->
-                        val snapped = (raw * 20f).roundToInt() / 20f
-                        onLineHeightChange(snapped)
+                        onLineHeightChange((raw * 20f).roundToInt() / 20f)
                     },
                     valueRange = 1.30f..1.85f,
                     modifier = Modifier
@@ -239,139 +254,176 @@ fun TypographyControlSheet(
                 )
             }
 
-            // 4. Reading Font Family
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionLabel("READING TYPEFACE")
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+            // Typeface
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp)
+            ) {
+                QuietSectionLabel("Typeface")
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min)
+                        .clip(RoundedCornerShape(6.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
                 ) {
-                    ReaderFontFamily.entries.forEach { family ->
+                    ReaderFontFamily.entries.forEachIndexed { idx, family ->
                         val selected = settings.fontFamily == family
                         val composeFamily = when (family) {
                             ReaderFontFamily.SANS -> NotoSansFontFamily
                             ReaderFontFamily.SERIF -> NotoSerifFontFamily
                             ReaderFontFamily.MONO_SANS -> JetBrainsMonoFontFamily
                         }
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (selected) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerHigh
-                            },
-                            border = BorderStroke(
-                                width = if (selected) 1.5.dp else 1.dp,
-                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                            ),
+                        if (idx > 0) {
+                            VerticalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                        }
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(12.dp))
+                                .background(
+                                    if (selected) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.background
+                                )
                                 .clickable { onFontFamilyChange(family) }
+                                .padding(vertical = 12.dp, horizontal = 6.dp)
                                 .testTag("font_family_${family.id}")
                         ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp)
-                            ) {
-                                Text(
-                                    text = "Aa",
-                                    fontFamily = composeFamily,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 18.sp,
-                                    color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                                )
-                                Spacer(Modifier.height(2.dp))
-                                Text(
-                                    text = family.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1
-                                )
-                            }
+                            Text(
+                                text = "Aa",
+                                fontFamily = composeFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 17.sp,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(Modifier.height(3.dp))
+                            Text(
+                                text = family.label,
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1
+                            )
                         }
                     }
                 }
             }
 
-            // 5. Block & List Spacing Presets
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionLabel("BLOCK & LIST SPACING")
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    SpacingPreset.entries.forEach { preset ->
-                        val selected = settings.spacingPreset == preset
-                        SegmentedOptionChip(
-                            label = preset.label,
-                            selected = selected,
-                            onClick = { onSpacingPresetChange(preset) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("spacing_preset_${preset.id}")
-                        )
-                    }
-                }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+            // Spacing Rhythm
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp)
+            ) {
+                QuietSectionLabel("Spacing")
+                SegmentedRow(
+                    items = SpacingPreset.entries.map { it.label to "spacing_preset_${it.id}" },
+                    selectedIndex = SpacingPreset.entries.indexOf(settings.spacingPreset),
+                    onSelect = { idx -> onSpacingPresetChange(SpacingPreset.entries[idx]) }
+                )
             }
 
-            // 6. Horizontal Page Margins (12dp, 18dp, 26dp)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionLabel("PAGE MARGINS")
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    listOf(12 to "12 dp", 18 to "18 dp", 26 to "26 dp").forEach { (dpVal, label) ->
-                        SegmentedOptionChip(
-                            label = label,
-                            selected = settings.horizontalMarginDp == dpVal,
-                            onClick = { onHorizontalMarginChange(dpVal) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("page_margin_${dpVal}")
-                        )
-                    }
-                }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+            // Page Margins
+            val marginOptions = listOf(12, 18, 26)
+            val marginLabels = listOf("Narrow", "Balanced", "Wide")
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp)
+            ) {
+                QuietSectionLabel("Margins")
+                SegmentedRow(
+                    items = marginOptions.mapIndexed { i, dpVal -> marginLabels[i] to "page_margin_$dpVal" },
+                    selectedIndex = marginOptions.indexOf(settings.horizontalMarginDp).coerceAtLeast(1),
+                    onSelect = { idx -> onHorizontalMarginChange(marginOptions[idx]) }
+                )
             }
         }
     }
 }
 
 @Composable
-private fun SectionLabel(text: String) {
+private fun QuietSectionLabel(
+    title: String,
+    modifier: Modifier = Modifier
+) {
     Text(
-        text = text,
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        text = title,
+        style = MaterialTheme.typography.bodySmall.copy(
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 12.5.sp
+        ),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier
     )
 }
 
 @Composable
-private fun SegmentedOptionChip(
-    label: String,
-    selected: Boolean,
+private fun StepSquareButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-        ),
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = modifier
-            .height(44.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .size(48.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
             .clickable(onClick = onClick)
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-            )
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
+
+@Composable
+private fun SegmentedRow(
+    items: List<Pair<String, String>>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(44.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
+    ) {
+        items.forEachIndexed { idx, (label, tag) ->
+            val selected = idx == selectedIndex
+            if (idx > 0) {
+                VerticalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+            }
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .background(
+                        if (selected) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.background
+                    )
+                    .clickable { onSelect(idx) }
+                    .testTag(tag)
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                        fontSize = 13.sp
+                    ),
+                    color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                )
+            }
         }
     }
 }

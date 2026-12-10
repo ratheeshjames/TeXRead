@@ -3,8 +3,10 @@ package com.example
 import com.example.domain.parser.LatexReflowParser
 import com.example.domain.parser.RgbColor
 import com.example.domain.parser.WcagColorAdapter
+import com.example.ui.theme.ReadingTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -45,11 +47,31 @@ class LatexReflowParserTest {
         assertTrue(parsed.htmlBody.contains("<thead>"))
         assertTrue(parsed.htmlBody.contains("<tbody>"))
 
-        // 6. Lists & equations preserved
+        // 6. Lists & equations preserved with equation vs symbol highlighting classes
         assertTrue(parsed.htmlBody.contains("<ul class=\"tex-list tex-itemize\">"))
         assertTrue(parsed.htmlBody.contains("<ol class=\"tex-list tex-enumerate\">"))
         assertTrue("Expected > 50 equations, got ${parsed.equationCount}", parsed.equationCount >= 50)
-        assertTrue(parsed.htmlBody.contains("class=\"math-inline\""))
+        assertTrue(parsed.htmlBody.contains("class=\"math-inline math-eq\""))
+        assertTrue(parsed.htmlBody.contains("class=\"math-inline math-sym\""))
+
+        // 7. Structured PYQ study items & highlighted answer badges
+        assertTrue(parsed.htmlBody.contains("class=\"tex-study-item\""))
+        assertTrue(parsed.htmlBody.contains("<span class=\"tex-study-tag\">[21-Q25]</span>"))
+        assertTrue(parsed.htmlBody.contains("<span class=\"tex-answer-badge\">Ans: (C)</span>"))
+    }
+
+    @Test
+    fun formatsExampleBlocksAndDistinguishesMathEquationsFromSymbols() {
+        val tex = """
+            \textbf{Example 1:} Compute velocity ${'$'}v = \sqrt{2gh}${'$'} ${'$'}\rightarrow${'$'} \textbf{Ans: (B)}.
+        """.trimIndent()
+
+        val parsed = LatexReflowParser.parse(tex)
+        assertTrue(parsed.htmlBody.contains("<article class=\"tex-study-item\">"))
+        assertTrue(parsed.htmlBody.contains("<span class=\"tex-study-tag\">Example 1</span>"))
+        assertTrue(parsed.htmlBody.contains("class=\"math-inline math-eq\""))
+        assertTrue(parsed.htmlBody.contains("class=\"math-inline math-sym\""))
+        assertTrue(parsed.htmlBody.contains("<span class=\"tex-answer-badge\">Ans: (B)</span>"))
     }
 
     @Test
@@ -66,6 +88,31 @@ class LatexReflowParserTest {
         assertTrue(WcagColorAdapter.contrastRatio(adaptedNavyCharcoal, charcoalBg) >= 4.8)
         assertTrue(WcagColorAdapter.contrastRatio(adaptedCrimsonCharcoal, charcoalBg) >= 4.8)
         assertTrue(WcagColorAdapter.contrastRatio(adaptedNavyAmoled, amoledBg) >= 4.8)
+    }
+
+    @Test
+    fun allReadingThemesHaveAccessibleEquationAndAnswerContrast() {
+        ReadingTheme.entries.forEach { theme ->
+            val bg = RgbColor.fromHex(theme.bgHex)
+            val mathInk = RgbColor.fromHex(theme.mathInkHex)
+            val answerInk = RgbColor.fromHex(theme.answerInkHex)
+
+            assertNotNull("Valid bgHex for ${theme.id}", bg)
+            assertNotNull("Valid mathInkHex for ${theme.id}", mathInk)
+            assertNotNull("Valid answerInkHex for ${theme.id}", answerInk)
+
+            val mathContrast = WcagColorAdapter.contrastRatio(mathInk!!, bg!!)
+            val answerContrast = WcagColorAdapter.contrastRatio(answerInk!!, bg)
+
+            assertTrue(
+                "Expected mathInk WCAG AA >= 4.5 for ${theme.id}, got $mathContrast",
+                mathContrast >= 4.5
+            )
+            assertTrue(
+                "Expected answerInk WCAG AA >= 4.5 for ${theme.id}, got $answerContrast",
+                answerContrast >= 4.5
+            )
+        }
     }
 
     @Test

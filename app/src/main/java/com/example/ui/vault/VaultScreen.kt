@@ -1,20 +1,22 @@
 package com.example.ui.vault
 
-import android.text.format.DateUtils
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,46 +29,36 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.DriveFileMove
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.FileOpen
-import androidx.compose.material.icons.filled.Functions
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.AutoStories
-import androidx.compose.material.icons.outlined.FormatListBulleted
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,12 +66,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.data.local.VaultDocumentEntity
 import com.example.data.local.VaultDocumentWithFolder
 import com.example.data.local.VaultFolderEntity
@@ -113,6 +108,7 @@ fun VaultScreen(
     onSelectTheme: (ReadingTheme) -> Unit
 ) {
     val activeTheme = LocalReadingTheme.current
+    var isSearchOpen by remember { mutableStateOf(searchQuery.isNotEmpty()) }
     var showCreateFolderDialog by remember { mutableStateOf(false) }
     var renamingDoc by remember { mutableStateOf<VaultDocumentEntity?>(null) }
     var movingDoc by remember { mutableStateOf<VaultDocumentEntity?>(null) }
@@ -122,63 +118,11 @@ fun VaultScreen(
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
         containerColor = MaterialTheme.colorScheme.background,
-        floatingActionButton = {
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.navigationBarsPadding()
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        shadowElevation = 2.dp,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                    ) {
-                        Text(
-                            text = "Import .tex",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                        )
-                    }
-                    SmallFloatingActionButton(
-                        onClick = onImportTexClick,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("import_tex_fab")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.FileOpen,
-                            contentDescription = "Import .tex file from storage"
-                        )
-                    }
-                }
-
-                ExtendedFloatingActionButton(
-                    onClick = onOpenPasteStudio,
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Filled.Code,
-                            contentDescription = null
-                        )
-                    },
-                    text = {
-                        Text(
-                            text = "Paste LaTeX",
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.testTag("paste_latex_fab")
-                )
-            }
+        bottomBar = {
+            VaultBottomBar(
+                onImportTexClick = onImportTexClick,
+                onOpenPasteStudio = onOpenPasteStudio
+            )
         }
     ) { innerPadding ->
         Box(
@@ -192,11 +136,19 @@ fun VaultScreen(
                     .fillMaxSize()
                     .widthIn(max = 720.dp)
             ) {
-                // Editorial Masthead
-                VaultHeader(
-                    documentCount = documents.size,
+                // 1. Minimal Quiet Header
+                VaultHeaderBar(
+                    isSearchOpen = isSearchOpen,
                     activeTheme = activeTheme,
                     showThemeMenu = showThemeQuickMenu,
+                    onToggleSearch = {
+                        if (isSearchOpen) {
+                            isSearchOpen = false
+                            if (searchQuery.isNotEmpty()) onSearchQueryChange("")
+                        } else {
+                            isSearchOpen = true
+                        }
+                    },
                     onToggleThemeMenu = { showThemeQuickMenu = it },
                     onSelectTheme = {
                         onSelectTheme(it)
@@ -205,56 +157,30 @@ fun VaultScreen(
                     onAddFolderClick = { showCreateFolderDialog = true }
                 )
 
-                // Search Bar across titles & parsed LaTeX content
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = onSearchQueryChange,
-                    placeholder = {
-                        Text(
-                            text = "Search titles, formulas, or topics…",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Filled.Search,
-                            contentDescription = "Search vault",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    },
-                    trailingIcon = {
-                        AnimatedVisibility(
-                            visible = searchQuery.isNotEmpty(),
-                            enter = fadeIn(),
-                            exit = fadeOut()
-                        ) {
-                            IconButton(
-                                onClick = { onSearchQueryChange("") },
-                                modifier = Modifier.testTag("clear_vault_search_button")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Close,
-                                    contentDescription = "Clear search"
-                                )
+                // 2. Collapsible Search Strip (hidden until tapped)
+                AnimatedVisibility(
+                    visible = isSearchOpen || searchQuery.isNotEmpty(),
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        CollapsibleSearchStrip(
+                            query = searchQuery,
+                            onQueryChange = onSearchQueryChange,
+                            onClose = {
+                                onSearchQueryChange("")
+                                isSearchOpen = false
                             }
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp)
-                        .testTag("vault_search_input")
-                )
+                        )
+                        HorizontalDivider(
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                    }
+                }
 
-                // Folder & Favorites Filter Rail
-                FolderFilterRow(
+                // 3. Quiet Folder Filter Tabs
+                FolderFilterStrip(
                     folders = folders,
                     activeFilter = activeFilter,
                     onSelectFilter = onSelectFilter,
@@ -262,31 +188,27 @@ fun VaultScreen(
                     onDeleteFolder = onDeleteFolder
                 )
 
-                Spacer(Modifier.height(6.dp))
+                HorizontalDivider(
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
 
-                // Document List or Empty State
+                // 4. Clean Document List (Title, Folder, Progress)
                 if (documents.isEmpty()) {
                     VaultEmptyState(
                         isFiltered = searchQuery.isNotBlank() || activeFilter != VaultFilter.All,
                         onClearFilters = {
                             onSearchQueryChange("")
+                            isSearchOpen = false
                             onSelectFilter(VaultFilter.All)
                         },
-                        onPasteClick = onOpenPasteStudio,
-                        onImportClick = onImportTexClick,
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
                     )
                 } else {
                     LazyColumn(
-                        contentPadding = PaddingValues(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = 4.dp,
-                            bottom = 148.dp
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(top = 6.dp, bottom = 24.dp),
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
@@ -294,9 +216,9 @@ fun VaultScreen(
                     ) {
                         items(
                             items = documents,
-                            key = { it.document.id }
+                            key = { item -> item.document.id }
                         ) { item ->
-                            VaultDocumentCard(
+                            CleanDocumentRow(
                                 item = item,
                                 onClick = { onOpenDocument(item.document.id) },
                                 onToggleFavorite = { onToggleFavorite(item.document) },
@@ -305,6 +227,11 @@ fun VaultScreen(
                                 onMoveFolder = { movingDoc = item.document },
                                 onExport = { onExportDocument(item.document) },
                                 onDelete = { deletingDoc = item.document }
+                            )
+                            HorizontalDivider(
+                                thickness = 1.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                                modifier = Modifier.padding(horizontal = 20.dp)
                             )
                         }
                     }
@@ -359,10 +286,11 @@ fun VaultScreen(
 }
 
 @Composable
-private fun VaultHeader(
-    documentCount: Int,
+private fun VaultHeaderBar(
+    isSearchOpen: Boolean,
     activeTheme: ReadingTheme,
     showThemeMenu: Boolean,
+    onToggleSearch: () -> Unit,
     onToggleThemeMenu: (Boolean) -> Unit,
     onSelectTheme: (ReadingTheme) -> Unit,
     onAddFolderClick: () -> Unit
@@ -372,47 +300,41 @@ private fun VaultHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 18.dp, end = 10.dp, top = 14.dp, bottom = 6.dp)
+            .padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 8.dp)
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = "TeXRead",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Text(
-                        text = "$documentCount ${if (documentCount == 1) "DOC" else "DOCS"}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                    )
-                }
-            }
-            Text(
-                text = "Offline Study Vault · ${activeTheme.displayName}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        Text(
+            text = "TeXRead",
+            style = MaterialTheme.typography.headlineMedium.copy(
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.6).sp
+            ),
+            color = MaterialTheme.colorScheme.onBackground
+        )
 
         Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(
+                onClick = onToggleSearch,
+                modifier = Modifier.testTag("vault_search_toggle_button")
+            ) {
+                Icon(
+                    imageVector = if (isSearchOpen) Icons.Filled.Close else Icons.Filled.Search,
+                    contentDescription = if (isSearchOpen) "Close search" else "Search vault",
+                    tint = if (isSearchOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(21.dp)
+                )
+            }
+
             Box {
                 IconButton(
                     onClick = { onToggleThemeMenu(true) },
                     modifier = Modifier.testTag("vault_theme_picker_button")
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Palette,
-                        contentDescription = "Switch Eye-Care Reading Theme",
-                        tint = MaterialTheme.colorScheme.primary
+                    Box(
+                        modifier = Modifier
+                            .size(18.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(activeTheme.bgColor)
+                            .border(1.5.dp, activeTheme.accentColor, RoundedCornerShape(3.dp))
                     )
                 }
 
@@ -429,13 +351,13 @@ private fun VaultHeader(
                                 ) {
                                     Box(
                                         modifier = Modifier
-                                            .size(20.dp)
-                                            .clip(CircleShape)
+                                            .size(16.dp)
+                                            .clip(RoundedCornerShape(2.dp))
                                             .background(theme.bgColor)
                                             .border(
                                                 width = if (theme == activeTheme) 2.dp else 1.dp,
                                                 color = if (theme == activeTheme) theme.accentColor else theme.outlineColor,
-                                                shape = CircleShape
+                                                shape = RoundedCornerShape(2.dp)
                                             )
                                     )
                                     Column {
@@ -464,8 +386,9 @@ private fun VaultHeader(
             ) {
                 Icon(
                     imageVector = Icons.Filled.CreateNewFolder,
-                    contentDescription = "Create new subject folder",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    contentDescription = "New folder",
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
@@ -473,7 +396,74 @@ private fun VaultHeader(
 }
 
 @Composable
-private fun FolderFilterRow(
+private fun CollapsibleSearchStrip(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onClose: () -> Unit
+) {
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        runCatching { focusRequester.requestFocus() }
+    }
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .height(50.dp)
+            .padding(start = 20.dp, end = 6.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Search,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(Modifier.width(12.dp))
+        Box(
+            contentAlignment = Alignment.CenterStart,
+            modifier = Modifier.weight(1f)
+        ) {
+            if (query.isEmpty()) {
+                Text(
+                    text = "Search titles or topics…",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                )
+            }
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    color = MaterialTheme.colorScheme.onSurface
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focusRequester)
+                    .testTag("vault_search_input")
+            )
+        }
+        IconButton(
+            onClick = {
+                if (query.isNotEmpty()) onQueryChange("") else onClose()
+            },
+            modifier = Modifier.testTag("clear_vault_search_button")
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Close,
+                contentDescription = "Clear search",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun FolderFilterStrip(
     folders: List<VaultFolderEntity>,
     activeFilter: VaultFilter,
     onSelectFilter: (VaultFilter) -> Unit,
@@ -481,40 +471,26 @@ private fun FolderFilterRow(
     onDeleteFolder: (VaultFolderEntity) -> Unit
 ) {
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         item(key = "filter_all") {
-            FilterChip(
+            QuietFilterTab(
+                label = "All",
                 selected = activeFilter == VaultFilter.All,
+                markerColor = null,
                 onClick = { onSelectFilter(VaultFilter.All) },
-                label = { Text("All") },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                ),
                 modifier = Modifier.testTag("filter_chip_all")
             )
         }
 
         item(key = "filter_favorites") {
-            FilterChip(
+            QuietFilterTab(
+                label = "Starred",
                 selected = activeFilter == VaultFilter.Favorites,
+                markerColor = MaterialTheme.colorScheme.secondary,
                 onClick = { onSelectFilter(VaultFilter.Favorites) },
-                label = { Text("Favorites") },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Filled.Star,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
-                    )
-                },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
-                ),
                 modifier = Modifier.testTag("filter_chip_favorites")
             )
         }
@@ -522,52 +498,35 @@ private fun FolderFilterRow(
         items(folders, key = { "folder_${it.id}" }) { folder ->
             val selected = (activeFilter as? VaultFilter.Folder)?.folderId == folder.id
             val accent = parseComposeColor(folder.accentHex, MaterialTheme.colorScheme.primary)
-            var showDeleteMenu by remember { mutableStateOf(false) }
+            var showMenu by remember { mutableStateOf(false) }
 
             Box {
-                FilterChip(
+                QuietFilterTab(
+                    label = folder.name,
                     selected = selected,
+                    markerColor = accent,
                     onClick = {
-                        if (selected) {
-                            showDeleteMenu = true
-                        } else {
-                            onSelectFilter(VaultFilter.Folder(folder.id))
-                        }
+                        if (selected) showMenu = true else onSelectFilter(VaultFilter.Folder(folder.id))
                     },
-                    label = { Text(folder.name) },
-                    leadingIcon = {
-                        Box(
-                            modifier = Modifier
-                                .size(9.dp)
-                                .clip(CircleShape)
-                                .background(if (selected) MaterialTheme.colorScheme.onPrimary else accent)
-                        )
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primary,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                    ),
                     modifier = Modifier.testTag("filter_chip_folder_${folder.id}")
                 )
 
                 DropdownMenu(
-                    expanded = showDeleteMenu,
-                    onDismissRequest = { showDeleteMenu = false }
+                    expanded = showMenu,
+                    onDismissRequest = { showMenu = false }
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Show All Documents") },
+                        text = { Text("Show all documents") },
                         onClick = {
-                            showDeleteMenu = false
+                            showMenu = false
                             onSelectFilter(VaultFilter.All)
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("Remove Folder \"${folder.name}\"") },
-                        leadingIcon = {
-                            Icon(Icons.Filled.DeleteOutline, contentDescription = null)
-                        },
+                        text = { Text("Remove \"${folder.name}\"") },
+                        leadingIcon = { Icon(Icons.Filled.DeleteOutline, contentDescription = null) },
                         onClick = {
-                            showDeleteMenu = false
+                            showMenu = false
                             onDeleteFolder(folder)
                         }
                     )
@@ -575,26 +534,78 @@ private fun FolderFilterRow(
             }
         }
 
-        item(key = "add_folder_chip") {
-            FilterChip(
-                selected = false,
-                onClick = onAddFolderClick,
-                label = { Text("Folder") },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Filled.Add,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
-                    )
-                },
-                modifier = Modifier.testTag("filter_chip_new_folder")
-            )
+        item(key = "add_folder_tab") {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .height(44.dp)
+                    .clickable(onClick = onAddFolderClick)
+                    .testTag("filter_chip_new_folder")
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Add,
+                    contentDescription = "Add folder",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(15.dp)
+                )
+                Spacer(Modifier.width(3.dp))
+                Text(
+                    text = "Folder",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun VaultDocumentCard(
+private fun QuietFilterTab(
+    label: String,
+    selected: Boolean,
+    markerColor: Color?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        horizontalAlignment = Alignment.Start,
+        modifier = modifier
+            .width(IntrinsicSize.Max)
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.height(42.dp)
+        ) {
+            if (markerColor != null) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(RoundedCornerShape(1.dp))
+                        .background(markerColor)
+                )
+            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 13.5.sp,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                ),
+                color = if (selected) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(2.dp)
+                .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
+        )
+    }
+}
+
+@Composable
+private fun CleanDocumentRow(
     item: VaultDocumentWithFolder,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
@@ -606,210 +617,158 @@ private fun VaultDocumentCard(
 ) {
     val doc = item.document
     val folder = item.folder
-    val ribbonColor = folder?.let { parseComposeColor(it.accentHex, MaterialTheme.colorScheme.primary) }
+    val accent = folder?.let { parseComposeColor(it.accentHex, MaterialTheme.colorScheme.primary) }
         ?: MaterialTheme.colorScheme.primary
     var menuExpanded by remember { mutableStateOf(false) }
 
     val progressPercent = (doc.readingProgress * 100f).roundToInt().coerceIn(0, 100)
-    val relativeTime = remember(doc.lastReadAt) {
-        DateUtils.getRelativeTimeSpanString(
-            doc.lastReadAt,
-            System.currentTimeMillis(),
-            DateUtils.MINUTE_IN_MILLIS,
-            DateUtils.FORMAT_ABBREV_RELATIVE
-        ).toString()
-    }
 
-    Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        tonalElevation = 1.dp,
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
+            .padding(start = 20.dp, end = 6.dp, top = 16.dp, bottom = 16.dp)
             .testTag("vault_doc_card_${doc.id}")
     ) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            // Subtle vertical subject ribbon
-            Box(
-                modifier = Modifier
-                    .width(5.dp)
-                    .height(142.dp)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(ribbonColor, ribbonColor.copy(alpha = 0.55f))
-                        )
-                    )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 8.dp)
+        ) {
+            // Folder label (quiet, understated)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(RoundedCornerShape(1.dp))
+                        .background(accent)
+                )
+                Text(
+                    text = folder?.name ?: "Uncategorized",
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 12.sp
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Spacer(Modifier.height(6.dp))
+
+            // Document Title
+            Text(
+                text = doc.title,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 16.5.sp,
+                    lineHeight = 22.sp,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
 
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 12.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.Top,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        if (folder != null) {
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = ribbonColor.copy(alpha = 0.14f)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Bookmark,
-                                        contentDescription = null,
-                                        tint = ribbonColor,
-                                        modifier = Modifier.size(11.dp)
-                                    )
-                                    Text(
-                                        text = folder.name,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = ribbonColor,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                            Spacer(Modifier.height(6.dp))
-                        }
+            Spacer(Modifier.height(12.dp))
 
-                        Text(
-                            text = doc.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+            // Hairline Reading Progress
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(2.5.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    val fraction = doc.readingProgress.coerceIn(0f, 1f)
+                    if (fraction > 0f) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(fraction)
+                                .fillMaxHeight()
+                                .background(accent)
                         )
                     }
+                }
+                Text(
+                    text = "$progressPercent%",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(
-                            onClick = onToggleFavorite,
-                            modifier = Modifier.testTag("favorite_doc_${doc.id}")
-                        ) {
+        // Right minimal actions (48dp touch targets)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(
+                onClick = onToggleFavorite,
+                modifier = Modifier.testTag("favorite_doc_${doc.id}")
+            ) {
+                Icon(
+                    imageVector = if (doc.isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                    contentDescription = if (doc.isFavorite) "Remove from starred" else "Star document",
+                    tint = if (doc.isFavorite) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+
+            Box {
+                IconButton(
+                    onClick = { menuExpanded = true },
+                    modifier = Modifier.testTag("doc_menu_${doc.id}")
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.MoreVert,
+                        contentDescription = "Document actions",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
+
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Edit LaTeX source") },
+                        leadingIcon = { Icon(Icons.Filled.EditNote, contentDescription = null) },
+                        onClick = { menuExpanded = false; onEditSource() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Rename") },
+                        leadingIcon = { Icon(Icons.Filled.DriveFileRenameOutline, contentDescription = null) },
+                        onClick = { menuExpanded = false; onRename() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Move to folder") },
+                        leadingIcon = { Icon(Icons.AutoMirrored.Filled.DriveFileMove, contentDescription = null) },
+                        onClick = { menuExpanded = false; onMoveFolder() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Export .tex") },
+                        leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
+                        onClick = { menuExpanded = false; onExport() }
+                    )
+                    HorizontalDivider()
+                    DropdownMenuItem(
+                        text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                        leadingIcon = {
                             Icon(
-                                imageVector = if (doc.isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                                contentDescription = if (doc.isFavorite) "Remove from favorites" else "Add to favorites",
-                                tint = if (doc.isFavorite) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
+                                Icons.Filled.DeleteOutline,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error
                             )
-                        }
-
-                        Box {
-                            IconButton(
-                                onClick = { menuExpanded = true },
-                                modifier = Modifier.testTag("doc_menu_${doc.id}")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.MoreVert,
-                                    contentDescription = "Document actions",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-
-                            DropdownMenu(
-                                expanded = menuExpanded,
-                                onDismissRequest = { menuExpanded = false }
-                            ) {
-                                DropdownMenuItem(
-                                    text = { Text("Edit LaTeX Source") },
-                                    leadingIcon = { Icon(Icons.Filled.EditNote, contentDescription = null) },
-                                    onClick = { menuExpanded = false; onEditSource() }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Rename") },
-                                    leadingIcon = { Icon(Icons.Filled.DriveFileRenameOutline, contentDescription = null) },
-                                    onClick = { menuExpanded = false; onRename() }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Move to Folder") },
-                                    leadingIcon = { Icon(Icons.Filled.DriveFileMove, contentDescription = null) },
-                                    onClick = { menuExpanded = false; onMoveFolder() }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Export / Share .tex") },
-                                    leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
-                                    onClick = { menuExpanded = false; onExport() }
-                                )
-                                HorizontalDivider()
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = "Delete",
-                                            color = MaterialTheme.colorScheme.error
-                                        )
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Filled.DeleteOutline,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.error
-                                        )
-                                    },
-                                    onClick = { menuExpanded = false; onDelete() }
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(8.dp))
-
-                // Metrics row: Sections, Equations, Last Read
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.padding(end = 8.dp)
-                ) {
-                    MetricChip(
-                        icon = Icons.Outlined.FormatListBulleted,
-                        text = "${doc.sectionCount} sec"
-                    )
-                    MetricChip(
-                        icon = Icons.Filled.Functions,
-                        text = "${doc.equationCount} eq"
-                    )
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        text = relativeTime,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1
-                    )
-                }
-
-                Spacer(Modifier.height(10.dp))
-
-                // Reading Progress Bar (0–100%)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(end = 8.dp)
-                ) {
-                    LinearProgressIndicator(
-                        progress = { doc.readingProgress.coerceIn(0f, 1f) },
-                        color = ribbonColor,
-                        trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
-                        strokeCap = StrokeCap.Round,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(6.dp)
-                            .clip(RoundedCornerShape(999.dp))
-                    )
-                    Text(
-                        text = "$progressPercent%",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        onClick = { menuExpanded = false; onDelete() }
                     )
                 }
             }
@@ -818,25 +777,73 @@ private fun VaultDocumentCard(
 }
 
 @Composable
-private fun MetricChip(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    text: String
+private fun VaultBottomBar(
+    onImportTexClick: () -> Unit,
+    onOpenPasteStudio: () -> Unit
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    Surface(
+        color = MaterialTheme.colorScheme.background,
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(14.dp)
-        )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Column(modifier = Modifier.fillMaxWidth()) {
+            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clickable(onClick = onImportTexClick)
+                        .testTag("import_tex_fab")
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.FileOpen,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "Import .tex",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                VerticalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .background(MaterialTheme.colorScheme.primary)
+                        .clickable(onClick = onOpenPasteStudio)
+                        .testTag("paste_latex_fab")
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Code,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "Paste LaTeX",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -844,58 +851,32 @@ private fun MetricChip(
 private fun VaultEmptyState(
     isFiltered: Boolean,
     onClearFilters: () -> Unit,
-    onPasteClick: () -> Unit,
-    onImportClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
-        modifier = modifier.padding(32.dp)
+        horizontalAlignment = Alignment.Start,
+        modifier = modifier.padding(horizontal = 28.dp)
     ) {
-        Surface(
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.primaryContainer,
-            modifier = Modifier.size(72.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Outlined.AutoStories,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(34.dp)
-                )
-            }
-        }
-        Spacer(Modifier.height(16.dp))
         Text(
-            text = if (isFiltered) "No matching documents" else "Your study vault is empty",
-            style = MaterialTheme.typography.titleLarge,
+            text = if (isFiltered) "No matching documents" else "Your library is empty",
+            style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onBackground
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
             text = if (isFiltered) {
-                "Try a different keyword or clear the active folder filter."
+                "Try a different search term or clear your active filter."
             } else {
-                "Import a .tex file from your device or paste LaTeX directly to reflow it for effortless mobile study."
+                "Import a .tex file or paste LaTeX below to start reading offline."
             },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(Modifier.height(20.dp))
         if (isFiltered) {
-            androidx.compose.material3.OutlinedButton(onClick = onClearFilters) {
-                Text("Clear Filters")
-            }
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                androidx.compose.material3.OutlinedButton(onClick = onImportClick) {
-                    Text("Import .tex")
-                }
-                androidx.compose.material3.Button(onClick = onPasteClick) {
-                    Text("Paste LaTeX")
-                }
+            Spacer(Modifier.height(14.dp))
+            TextButton(onClick = onClearFilters) {
+                Text("Show all documents")
             }
         }
     }

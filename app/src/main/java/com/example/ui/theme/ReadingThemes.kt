@@ -9,7 +9,8 @@ import com.example.domain.parser.WcagColorAdapter
 import org.json.JSONObject
 
 /**
- * 5 Curated Eye-Care Reading Themes engineered for zero-eyestrain multi-hour study.
+ * 5 Curated Eye-Care Reading Themes with dedicated WCAG-calibrated Equation Highlight
+ * and Answer Badge tokens for zero-eyestrain multi-hour study.
  */
 enum class ReadingTheme(
     val id: String,
@@ -24,6 +25,10 @@ enum class ReadingTheme(
     val surfaceCardHex: String,
     val borderRgba: String,
     val tableHeaderRgba: String,
+    val mathInkHex: String,
+    val mathBgRgba: String,
+    val answerInkHex: String,
+    val answerBgRgba: String,
     val bgColor: Color,
     val inkColor: Color,
     val mutedInkColor: Color,
@@ -43,15 +48,19 @@ enum class ReadingTheme(
         mutedInkHex = "#5A606B",
         accentHex = "#0F3460",
         secondaryAccentHex = "#B42828",
-        surfaceCardHex = "#F1EFE9",
-        borderRgba = "rgba(28, 30, 33, 0.12)",
-        tableHeaderRgba = "rgba(15, 52, 96, 0.08)",
+        surfaceCardHex = "#F2EFE9",
+        borderRgba = "rgba(28, 30, 33, 0.11)",
+        tableHeaderRgba = "rgba(15, 52, 96, 0.06)",
+        mathInkHex = "#16467F",
+        mathBgRgba = "rgba(22, 70, 127, 0.065)",
+        answerInkHex = "#1F5E42",
+        answerBgRgba = "rgba(31, 94, 66, 0.10)",
         bgColor = Color(0xFFFAF9F6),
         inkColor = Color(0xFF1C1E21),
         mutedInkColor = Color(0xFF5A606B),
         accentColor = Color(0xFF0F3460),
         secondaryAccentColor = Color(0xFFB42828),
-        surfaceCardColor = Color(0xFFF1EFE9),
+        surfaceCardColor = Color(0xFFF2EFE9),
         surfaceElevatedColor = Color(0xFFFFFFFF),
         outlineColor = Color(0xFFD5D2CA)
     ),
@@ -65,15 +74,19 @@ enum class ReadingTheme(
         mutedInkHex = "#6B5847",
         accentHex = "#8C2D19",
         secondaryAccentHex = "#5D4037",
-        surfaceCardHex = "#EADFC4",
-        borderRgba = "rgba(43, 33, 24, 0.14)",
-        tableHeaderRgba = "rgba(140, 45, 25, 0.09)",
+        surfaceCardHex = "#EBE1C7",
+        borderRgba = "rgba(43, 33, 24, 0.13)",
+        tableHeaderRgba = "rgba(140, 45, 25, 0.075)",
+        mathInkHex = "#7E3216",
+        mathBgRgba = "rgba(126, 50, 22, 0.075)",
+        answerInkHex = "#2F5635",
+        answerBgRgba = "rgba(47, 86, 53, 0.11)",
         bgColor = Color(0xFFF4ECD8),
         inkColor = Color(0xFF2B2118),
         mutedInkColor = Color(0xFF6B5847),
         accentColor = Color(0xFF8C2D19),
         secondaryAccentColor = Color(0xFF5D4037),
-        surfaceCardColor = Color(0xFFEADFC4),
+        surfaceCardColor = Color(0xFFEBE1C7),
         surfaceElevatedColor = Color(0xFFF9F3E4),
         outlineColor = Color(0xFFD2C3A3)
     ),
@@ -87,15 +100,19 @@ enum class ReadingTheme(
         mutedInkHex = "#4E6156",
         accentHex = "#2D5A43",
         secondaryAccentHex = "#9E3B33",
-        surfaceCardHex = "#DFEAE1",
-        borderRgba = "rgba(27, 38, 32, 0.13)",
-        tableHeaderRgba = "rgba(45, 90, 67, 0.10)",
+        surfaceCardHex = "#E0EAE2",
+        borderRgba = "rgba(27, 38, 32, 0.12)",
+        tableHeaderRgba = "rgba(45, 90, 67, 0.08)",
+        mathInkHex = "#164D5E",
+        mathBgRgba = "rgba(22, 77, 94, 0.08)",
+        answerInkHex = "#1E5438",
+        answerBgRgba = "rgba(30, 84, 56, 0.11)",
         bgColor = Color(0xFFEBF1EC),
         inkColor = Color(0xFF1B2620),
         mutedInkColor = Color(0xFF4E6156),
         accentColor = Color(0xFF2D5A43),
         secondaryAccentColor = Color(0xFF9E3B33),
-        surfaceCardColor = Color(0xFFDFEAE1),
+        surfaceCardColor = Color(0xFFE0EAE2),
         surfaceElevatedColor = Color(0xFFF4F8F5),
         outlineColor = Color(0xFFC2D2C6)
     ),
@@ -109,16 +126,20 @@ enum class ReadingTheme(
         mutedInkHex = "#8E96A6",
         accentHex = "#7FA9E3",
         secondaryAccentHex = "#E07A7A",
-        surfaceCardHex = "#20242C",
-        borderRgba = "rgba(213, 217, 226, 0.13)",
-        tableHeaderRgba = "rgba(127, 169, 227, 0.14)",
+        surfaceCardHex = "#1E222A",
+        borderRgba = "rgba(213, 217, 226, 0.12)",
+        tableHeaderRgba = "rgba(127, 169, 227, 0.11)",
+        mathInkHex = "#8FC2FA",
+        mathBgRgba = "rgba(143, 194, 250, 0.095)",
+        answerInkHex = "#82CFA8",
+        answerBgRgba = "rgba(130, 207, 168, 0.12)",
         bgColor = Color(0xFF16181D),
         inkColor = Color(0xFFD5D9E2),
         mutedInkColor = Color(0xFF8E96A6),
         accentColor = Color(0xFF7FA9E3),
         secondaryAccentColor = Color(0xFFE07A7A),
-        surfaceCardColor = Color(0xFF20242C),
-        surfaceElevatedColor = Color(0xFF262B35),
+        surfaceCardColor = Color(0xFF1E222A),
+        surfaceElevatedColor = Color(0xFF252A34),
         outlineColor = Color(0xFF343A46)
     ),
     AMOLED_MIDNIGHT(
@@ -131,16 +152,20 @@ enum class ReadingTheme(
         mutedInkHex = "#7E8594",
         accentHex = "#739FD8",
         secondaryAccentHex = "#D67272",
-        surfaceCardHex = "#101216",
-        borderRgba = "rgba(196, 201, 212, 0.14)",
-        tableHeaderRgba = "rgba(115, 159, 216, 0.14)",
+        surfaceCardHex = "#0E1014",
+        borderRgba = "rgba(196, 201, 212, 0.13)",
+        tableHeaderRgba = "rgba(115, 159, 216, 0.11)",
+        mathInkHex = "#80B4EB",
+        mathBgRgba = "rgba(128, 180, 235, 0.105)",
+        answerInkHex = "#78C29C",
+        answerBgRgba = "rgba(120, 194, 156, 0.12)",
         bgColor = Color(0xFF000000),
         inkColor = Color(0xFFC4C9D4),
         mutedInkColor = Color(0xFF7E8594),
         accentColor = Color(0xFF739FD8),
         secondaryAccentColor = Color(0xFFD67272),
-        surfaceCardColor = Color(0xFF101216),
-        surfaceElevatedColor = Color(0xFF161920),
+        surfaceCardColor = Color(0xFF0E1014),
+        surfaceElevatedColor = Color(0xFF151820),
         outlineColor = Color(0xFF262A34)
     );
 
@@ -173,11 +198,11 @@ enum class ReadingTheme(
             lightColorScheme(
                 primary = accentColor,
                 onPrimary = Color(0xFFFAF9F6),
-                primaryContainer = accentColor.copy(alpha = 0.12f),
+                primaryContainer = accentColor.copy(alpha = 0.11f),
                 onPrimaryContainer = accentColor,
                 secondary = secondaryAccentColor,
                 onSecondary = Color(0xFFFAF9F6),
-                secondaryContainer = secondaryAccentColor.copy(alpha = 0.12f),
+                secondaryContainer = secondaryAccentColor.copy(alpha = 0.11f),
                 onSecondaryContainer = secondaryAccentColor,
                 background = bgColor,
                 onBackground = inkColor,
@@ -191,7 +216,7 @@ enum class ReadingTheme(
                 surfaceContainerHigh = surfaceElevatedColor,
                 surfaceContainerHighest = surfaceCardColor,
                 outline = outlineColor,
-                outlineVariant = outlineColor.copy(alpha = 0.65f)
+                outlineVariant = outlineColor.copy(alpha = 0.60f)
             )
         }
     }
@@ -208,9 +233,9 @@ enum class SpacingPreset(
     val blockSpacingPx: Int,
     val listSpacingPx: Int
 ) {
-    COMPACT("compact", "Compact", 10, 5),
-    BALANCED("balanced", "Balanced", 15, 9),
-    RELAXED("relaxed", "Relaxed", 21, 13);
+    COMPACT("compact", "Compact", 12, 6),
+    BALANCED("balanced", "Balanced", 17, 11),
+    RELAXED("relaxed", "Relaxed", 23, 15);
 
     companion object {
         fun fromId(id: String?): SpacingPreset =
@@ -228,7 +253,7 @@ enum class ReaderFontFamily(
         id = "sans",
         label = "Noto Sans",
         sampleText = "Clean Sans",
-        cssStack = "'NotoSansLocal', -apple-system, BlinkMacSystemFont, sans-serif"
+        cssStack = "'NotoSansLocal', 'InterLocal', -apple-system, sans-serif"
     ),
     SERIF(
         id = "serif",
@@ -257,16 +282,11 @@ data class ReaderSettings(
     val fontFamily: ReaderFontFamily = ReaderFontFamily.SANS,
     val horizontalMarginDp: Int = 18
 ) {
-    /**
-     * Produces the JSON payload injected directly into WebView's `window.applyReaderStyle(...)`
-     * with WCAG 2.1 contrast-adapted colors for any \definecolor entries in the LaTeX document.
-     */
     fun toWebViewStyleJson(customColors: Map<String, RgbColor>): String {
         val bgRgb = RgbColor.fromHex(theme.bgHex) ?: RgbColor(250, 249, 246)
         val accentRgb = RgbColor.fromHex(theme.accentHex) ?: RgbColor(15, 52, 96)
         val stripeRgb = WcagColorAdapter.adaptSubtleRowTint(bgRgb, theme.isDark)
 
-        // Default banner colors adapted to the active reading theme
         val defaultBannerPair = WcagColorAdapter.adaptBannerColors(
             rawBg = customColors["primary"] ?: accentRgb,
             themeSurface = bgRgb,
@@ -297,7 +317,6 @@ data class ReaderSettings(
             )
         }
 
-        // Adapt document's primary/accent overrides if defined while staying true to theme comfort
         val resolvedHeadingAccent = customColors["primary"]?.let {
             if (theme == ReadingTheme.PAPER_DAYLIGHT) {
                 WcagColorAdapter.adaptForegroundForBackground(it, bgRgb, 5.0).toHex()
@@ -326,6 +345,10 @@ data class ReaderSettings(
             put("tableStripeBg", stripeRgb.toHex())
             put("bannerBg", defaultBannerPair.first.toHex())
             put("bannerText", defaultBannerPair.second.toHex())
+            put("mathInk", theme.mathInkHex)
+            put("mathBg", theme.mathBgRgba)
+            put("answerInk", theme.answerInkHex)
+            put("answerBg", theme.answerBgRgba)
             put("fontSizePx", fontSizeSp.toDouble())
             put("lineHeight", lineHeight.toDouble())
             put("blockSpacingPx", spacingPreset.blockSpacingPx)

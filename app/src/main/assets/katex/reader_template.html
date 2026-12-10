@@ -6,6 +6,12 @@
 <link rel="stylesheet" href="katex.min.css" />
 <style>
   @font-face {
+    font-family: 'InterLocal';
+    src: url('../fonts/inter.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+  }
+  @font-face {
     font-family: 'NotoSansLocal';
     src: url('../fonts/noto_sans.ttf') format('truetype');
     font-weight: 100 900;
@@ -31,25 +37,29 @@
     --accent-color: #0F3460;
     --secondary-accent: #B42828;
     --surface-card: #F2EFE9;
-    --border-color: rgba(28, 30, 33, 0.12);
-    --table-header-bg: rgba(15, 52, 96, 0.08);
+    --border-color: rgba(28, 30, 33, 0.14);
+    --table-header-bg: rgba(15, 52, 96, 0.06);
     --table-stripe-bg: #F3F4F6;
     --banner-bg: #0F3460;
     --banner-text: #FAF9F6;
-    --banner-chip-bg: rgba(255, 255, 255, 0.16);
+    --banner-chip-bg: rgba(255, 255, 255, 0.14);
+    --math-ink: #16467F;
+    --math-bg: rgba(22, 70, 127, 0.065);
+    --ans-ink: #1F5E42;
+    --ans-bg: rgba(31, 94, 66, 0.10);
     --code-bg: rgba(15, 52, 96, 0.07);
     --search-bg: rgba(245, 194, 66, 0.45);
     --search-active-bg: #F59E0B;
     --search-active-text: #111318;
 
     --font-size: 16.5px;
-    --line-height: 1.60;
-    --block-spacing: 14px;
-    --list-spacing: 8px;
-    --page-margin: 18px;
-    --top-inset: 72px;
-    --bottom-inset: 96px;
-    --font-family: 'NotoSansLocal', -apple-system, BlinkMacSystemFont, sans-serif;
+    --line-height: 1.64;
+    --block-spacing: 17px;
+    --list-spacing: 11px;
+    --page-margin: 20px;
+    --top-inset: 68px;
+    --bottom-inset: 84px;
+    --font-family: 'NotoSansLocal', 'InterLocal', -apple-system, sans-serif;
   }
 
   * {
@@ -69,7 +79,7 @@
     max-width: 100vw;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
-    transition: background-color 180ms ease, color 180ms ease;
+    transition: background-color 160ms ease, color 160ms ease;
   }
 
   #reader-root {
@@ -77,88 +87,131 @@
     padding-bottom: var(--bottom-inset);
     padding-left: var(--page-margin);
     padding-right: var(--page-margin);
-    max-width: 720px;
+    max-width: 64ch;
     margin: 0 auto;
     overflow-wrap: break-word;
     word-wrap: break-word;
   }
 
-  /* Header Banner Card */
+  /* Quiet Editorial Header Banner */
   .tex-banner {
     background-color: var(--banner-bg);
     color: var(--banner-text);
-    border-radius: 16px;
-    padding: 16px 18px;
-    margin: 0 0 calc(var(--block-spacing) * 1.4) 0;
+    border-radius: 2px;
+    padding: 18px 18px 16px 18px;
+    margin: 0 0 calc(var(--block-spacing) * 1.9) 0;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 10px 14px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.10);
+    gap: 10px 16px;
+    border-left: 3px solid var(--secondary-accent);
   }
 
   .tex-banner-title {
-    font-size: 1.08em;
+    font-family: 'InterLocal', var(--font-family);
+    font-size: 1.10em;
     font-weight: 700;
-    line-height: 1.35;
-    letter-spacing: -0.01em;
+    line-height: 1.32;
+    letter-spacing: -0.02em;
     flex: 1 1 220px;
   }
 
   .tex-banner-chip {
+    font-family: 'JetBrainsMonoLocal', monospace;
     display: inline-flex;
     align-items: center;
     background-color: var(--banner-chip-bg);
     color: var(--banner-text);
-    font-size: 0.78em;
+    font-size: 0.72em;
     font-weight: 600;
-    padding: 5px 11px;
-    border-radius: 999px;
+    padding: 4px 9px;
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
     white-space: nowrap;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.03em;
   }
 
-  /* Semantic Headings */
+  /* Calm Hierarchical Headings */
   .tex-heading {
+    font-family: 'InterLocal', var(--font-family);
     margin: 0;
-    line-height: 1.32;
-    scroll-margin-top: 76px;
+    line-height: 1.30;
+    scroll-margin-top: 72px;
   }
 
   .tex-h1 {
-    font-size: 1.42em;
+    font-size: 1.40em;
     font-weight: 700;
-    color: var(--accent-color);
-    margin-top: calc(var(--block-spacing) * 2.0);
-    margin-bottom: calc(var(--block-spacing) * 0.85);
-    padding-bottom: 6px;
-    border-bottom: 2px solid var(--accent-color);
-  }
-
-  .tex-h2 {
-    font-size: 1.18em;
-    font-weight: 700;
-    color: var(--accent-color);
-    margin-top: calc(var(--block-spacing) * 1.8);
-    margin-bottom: calc(var(--block-spacing) * 0.75);
-    padding-bottom: 5px;
+    letter-spacing: -0.025em;
+    color: var(--text-color);
+    margin-top: calc(var(--block-spacing) * 2.6);
+    margin-bottom: calc(var(--block-spacing) * 1.0);
+    padding-bottom: 8px;
     border-bottom: 1.5px solid var(--border-color);
   }
 
-  .tex-h3 {
-    font-size: 0.96em;
+  .tex-h2 {
+    font-size: 1.15em;
     font-weight: 700;
-    color: var(--secondary-accent);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    margin-top: calc(var(--block-spacing) * 1.35);
-    margin-bottom: calc(var(--block-spacing) * 0.55);
+    letter-spacing: -0.015em;
+    color: var(--accent-color);
+    margin-top: calc(var(--block-spacing) * 2.4);
+    margin-bottom: calc(var(--block-spacing) * 0.9);
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--border-color);
   }
 
-  /* Paragraphs */
+  .tex-h3 {
+    font-family: 'JetBrainsMonoLocal', monospace;
+    font-size: 0.80em;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: calc(var(--block-spacing) * 1.85);
+    margin-bottom: calc(var(--block-spacing) * 0.75);
+  }
+
+  /* Body Copy */
   p.tex-para {
     margin: 0 0 var(--block-spacing) 0;
+  }
+
+  /* Structured Study / PYQ / Example Blocks */
+  .tex-study-item {
+    border-left: 2px solid var(--border-color);
+    padding: 4px 0 6px 14px;
+    margin: 0 0 calc(var(--block-spacing) * 1.15) 0;
+  }
+
+  .tex-study-tag {
+    display: inline-block;
+    font-family: 'JetBrainsMonoLocal', monospace;
+    font-size: 0.75em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--accent-color);
+    background-color: var(--surface-card);
+    padding: 2px 7px;
+    border-radius: 2px;
+    margin-bottom: 6px;
+  }
+
+  .tex-study-body {
+    line-height: var(--line-height);
+  }
+
+  /* Highlighted Answer Badges */
+  .tex-answer-badge {
+    display: inline-block;
+    color: var(--ans-ink);
+    background-color: var(--ans-bg);
+    font-weight: 700;
+    font-size: 0.92em;
+    padding: 1px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
   }
 
   strong {
@@ -171,24 +224,25 @@
 
   .small-caps {
     font-variant: small-caps;
+    letter-spacing: 0.04em;
   }
 
   code.tex-code {
     font-family: 'JetBrainsMonoLocal', monospace;
-    font-size: 0.88em;
+    font-size: 0.86em;
     background-color: var(--code-bg);
     padding: 1px 5px;
-    border-radius: 5px;
+    border-radius: 1px;
   }
 
   pre.tex-pre {
     background-color: var(--surface-card);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
+    border-left: 2px solid var(--accent-color);
+    border-radius: 0px;
     padding: 12px 14px;
     overflow-x: auto;
     font-family: 'JetBrainsMonoLocal', monospace;
-    font-size: 0.85em;
+    font-size: 0.84em;
     line-height: 1.5;
     margin: var(--block-spacing) 0;
   }
@@ -196,35 +250,40 @@
   a.tex-link {
     color: var(--accent-color);
     text-decoration: underline;
-    text-underline-offset: 2px;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
   }
 
   .tex-footnote {
-    font-size: 0.88em;
+    font-size: 0.86em;
     color: var(--text-muted);
   }
 
   .tex-inline-badge {
     display: inline-block;
-    padding: 1px 7px;
-    border-radius: 6px;
+    padding: 1px 6px;
+    border-radius: 0px;
     background-color: var(--banner-bg);
     color: var(--banner-text);
     font-weight: 600;
-    font-size: 0.92em;
+    font-size: 0.90em;
   }
 
-  /* Callout boxes */
+  /* Swiss Callout Block */
   .tex-callout {
     background-color: var(--surface-card);
-    border-left: 3.5px solid var(--accent-color);
-    border-radius: 0 12px 12px 0;
-    padding: 12px 15px;
+    border-left: 3px solid var(--accent-color);
+    border-radius: 0px;
+    padding: 12px 16px;
     margin: var(--block-spacing) 0;
   }
 
   .tex-callout-title {
+    font-family: 'InterLocal', var(--font-family);
     font-weight: 700;
+    font-size: 0.92em;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
     color: var(--accent-color);
     margin-bottom: 6px;
   }
@@ -232,51 +291,59 @@
   hr.tex-rule {
     border: none;
     border-top: 1px solid var(--border-color);
-    margin: calc(var(--block-spacing) * 1.4) 0;
+    margin: calc(var(--block-spacing) * 1.6) 0;
   }
 
-  /* Lists */
+  /* Structured Lists */
   ul.tex-list, ol.tex-list {
     margin: 0 0 var(--block-spacing) 0;
-    padding-left: 1.35em;
+    padding-left: 1.3em;
   }
 
   ul.tex-list li, ol.tex-list li {
     margin-bottom: var(--list-spacing);
-    padding-left: 2px;
+    padding-left: 3px;
   }
 
   ul.tex-list li::marker {
     color: var(--accent-color);
+    content: "▪  ";
   }
 
   ol.tex-list li::marker {
+    font-family: 'JetBrainsMonoLocal', monospace;
+    font-size: 0.88em;
     color: var(--accent-color);
     font-weight: 700;
   }
 
-  /* Responsive Scrollable Tables */
+  /* Authentic Swiss Booktabs Tables (Zero vertical box clutter) */
   .table-scroll-wrapper {
     width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    margin: calc(var(--block-spacing) * 1.1) 0;
-    border-radius: 12px;
-    border: 1px solid var(--border-color);
+    margin: calc(var(--block-spacing) * 1.25) 0;
+    border-top: 2px solid var(--text-color);
+    border-bottom: 2px solid var(--text-color);
     background-color: var(--bg-color);
   }
 
   table.tex-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.92em;
+    font-size: 0.91em;
     line-height: 1.45;
+    font-variant-numeric: tabular-nums;
   }
 
   table.tex-table thead th {
+    font-family: 'InterLocal', var(--font-family);
     background-color: var(--table-header-bg);
-    color: var(--accent-color);
+    color: var(--text-color);
     font-weight: 700;
+    font-size: 0.86em;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     padding: 10px 12px;
     border-bottom: 1.5px solid var(--border-color);
     white-space: nowrap;
@@ -300,13 +367,34 @@
   .align-center { text-align: center; }
   .align-right { text-align: right; }
 
-  /* Math Delimiters & Overflow Protection */
+  /* Math Delimiters, Recolored Equations & Overflow Protection */
   .math-inline {
     display: inline;
   }
 
-  .math-inline .katex {
-    font-size: 1.04em;
+  .math-inline.math-eq {
+    color: var(--math-ink);
+    background-color: var(--math-bg);
+    padding: 1px 5px;
+    border-radius: 3px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .math-inline.math-eq .katex {
+    font-size: 1.03em;
+    color: var(--math-ink);
+  }
+
+  .math-inline.math-sym {
+    color: var(--accent-color);
+    background-color: transparent;
+    padding: 0 2px;
+  }
+
+  .math-inline.math-sym .katex {
+    font-size: 1.02em;
+    color: var(--accent-color);
   }
 
   .math-block-scroll {
@@ -315,16 +403,22 @@
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
-    margin: calc(var(--block-spacing) * 1.05) 0;
-    padding: 8px 4px;
-    background-color: var(--surface-card);
-    border-radius: 10px;
+    margin: calc(var(--block-spacing) * 1.35) 0;
+    padding: 13px 10px;
+    background-color: var(--math-bg);
+    border-left: 2.5px solid var(--math-ink);
+    border-radius: 2px;
   }
 
   .math-block {
     min-width: min-content;
     text-align: center;
     padding: 2px 10px;
+    color: var(--math-ink);
+  }
+
+  .math-block .katex {
+    color: var(--math-ink);
   }
 
   .katex-display {
@@ -335,7 +429,7 @@
   mark.tex-search-hit {
     background-color: var(--search-bg);
     color: inherit;
-    border-radius: 3px;
+    border-radius: 0px;
     padding: 0 2px;
   }
 
@@ -391,6 +485,10 @@
     if (styleObj.tableStripeBg) s.setProperty('--table-stripe-bg', styleObj.tableStripeBg);
     if (styleObj.bannerBg) s.setProperty('--banner-bg', styleObj.bannerBg);
     if (styleObj.bannerText) s.setProperty('--banner-text', styleObj.bannerText);
+    if (styleObj.mathInk) s.setProperty('--math-ink', styleObj.mathInk);
+    if (styleObj.mathBg) s.setProperty('--math-bg', styleObj.mathBg);
+    if (styleObj.answerInk) s.setProperty('--ans-ink', styleObj.answerInk);
+    if (styleObj.answerBg) s.setProperty('--ans-bg', styleObj.answerBg);
     if (styleObj.fontSizePx) s.setProperty('--font-size', styleObj.fontSizePx + 'px');
     if (styleObj.lineHeight) s.setProperty('--line-height', String(styleObj.lineHeight));
     if (styleObj.blockSpacingPx) s.setProperty('--block-spacing', styleObj.blockSpacingPx + 'px');
@@ -398,7 +496,6 @@
     if (styleObj.pageMarginPx) s.setProperty('--page-margin', styleObj.pageMarginPx + 'px');
     if (styleObj.fontFamily) s.setProperty('--font-family', styleObj.fontFamily);
 
-    // Apply WCAG-adapted custom LaTeX \definecolor tokens dynamically
     if (styleObj.customColors) {
       Object.keys(styleObj.customColors).forEach(function(key) {
         s.setProperty('--tex-color-' + key, styleObj.customColors[key]);
@@ -572,10 +669,17 @@
   window.addEventListener('scroll', function() {
     const currentY = Math.max(0, window.scrollY);
     const delta = currentY - lastScrollY;
-    if (!isProgrammaticScroll && Math.abs(delta) > 18 && window.TeXReadBridge) {
-      window.TeXReadBridge.onScrollDirection(delta < 0);
+    if (!isProgrammaticScroll && window.TeXReadBridge) {
+      if (delta > 28 && currentY > 56) {
+        window.TeXReadBridge.onScrollDirection(false);
+        lastScrollY = currentY;
+      } else if (delta < -24 || currentY <= 12) {
+        window.TeXReadBridge.onScrollDirection(true);
+        lastScrollY = currentY;
+      }
+    } else {
+      lastScrollY = currentY;
     }
-    lastScrollY = currentY;
 
     if (!scrollRafPending) {
       scrollRafPending = true;
@@ -586,7 +690,6 @@
     }
   }, { passive: true });
 
-  // Clean single-tap detection for distraction-free auto-hiding chrome
   let touchStartX = 0;
   let touchStartY = 0;
   let touchStartTime = 0;
